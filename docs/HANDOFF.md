@@ -1,0 +1,40 @@
+# kr-brokerage-fee 專案交接
+
+## 專案定位與例外記錄
+- **產品名稱**：`부동산 복비 상한 검산기` / `Korea Brokerage Fee Cap`（slug: `kr-brokerage-fee`）
+- **產品分類**：**(A) 硬法規／硬格式地區限定 App**（ISO 3166-1 alpha-2: `KR`，頁面與公開清單皆標註 `data-region="KR"`）
+- **語系豁免**：依 `../webapp-kit/languages.md` (A) 類豁免條款，產品 UI（`locales.js`）僅實作 `ko` 與 `en`，其他語系安全回退至 `en`；公開清單用 `tools/directory-names.json` 已填齊 18 語系簡短名稱並註明適用韓國。
+- **版本狀態**：`v001 · Beta`（`version.js` 為 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta by TaiOne`）
+- **法規依據**：韓國《공인중개사법 시행규칙》제20조 별표 1（2021.10.19 施行基準）、월세 5,000 萬未滿 `×70` 換算特例、일반과세(`+10%`) vs 간이과세(별도 0%) 營業稅區分；結果區與「？」說明均明示僅供本機試算參考、非正式法律／稅務意見。
+
+## 檔案分工與資料保存
+- `fee-calc.js`：純計算引擎（無 DOM 依賴、整數千分率防浮點誤差），供 `app.js` 與 `tools/verify.mjs` 共用。
+- `app.js`：表單狀態、URL `#` 參數分享（`prop` / `deal` / `amt` / `rent` / `vat` / `quote`）、`localStorage` 安全讀寫（僅用 `getItem`/`setItem`/`removeItem` 以通過 `history.mjs` 隔離檢查）、Top Layer `#toast`（`popover="manual"`，含重設 Undo）與全域錯誤自救列。
+- `site.js`：獨立安裝更新守衛（`isInputDirty()` 保護輸入中不重載）與正式站 `/kr-brokerage-fee/` GoatCounter 計數。
+- `offline.html`：由 `node tools/offline.mjs` 建置之零外部依賴單檔離線版（支援 `Ctrl+S` / `⌘S` 與 `? → Download offline HTML`）。
+
+## 已測項目與結果
+- `node --test tools/verify.mjs`：21/21 PASS（涵蓋住宅買賣／租賃級距與限額、월세 `×70`/`×100`、오피스텔、주택 외 `0.9%`、報價超收檢核、18 語系公開目錄名、離線單檔、SW 快取隔離、GoatCounter 隔離、無孤兒控件）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs kr-brokerage-fee --strict`：PASS（0 errors, 0 warnings）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs kr-brokerage-fee`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
+- 額外無頭 Edge CDP E2E 實測：桌面（`1280×800`）與手機（`390×844`）20 個可見控件 Hit-Test 全部無裁切無遮擋且手機按鈕 ≥ 44×44px；`ko`/`en` 切換、快速範例、월세 ×70、報價超收警告、重整還原、Reset＋Undo、`?` 說明彈窗與 `file://` 開啟 `offline.html` 皆 PASS、0 console/pageerror。
+- 實機待測項目：iPhone Safari / Android Chrome 實機加入主畫面、螢幕鍵盤彈出捲動與頂端安全區清晰度。
+
+## GitHub 建倉冷卻狀態與一鍵補推指令
+- **本機 Git 狀態**：`main` 分支已完成乾淨初始提交（`v001 · Beta`）。
+- **目前阻礙（Rate Limit Cooldown）**：檢查 `gh-throttle.mjs status` 時，`createRepository` 處於冷卻中（`blockedBy: "cooldown"`，`cooldownUntil: "2026-12-26T04:30:53.566Z"`，即台灣時間 `2026-12-26 12:30:53`，由同工作區 `kr-jeonse-guard-dev` 登記 GitHub createRepository rate limit）。依指示未重複撞倉，保留乾淨本機 commit 與本補推指令。
+- **遠端預計位置**：`peterkuo/kr-brokerage-fee`（Public，Pages source `main` `/`）→ `https://peterkuo.github.io/kr-brokerage-fee/`（公開清單投遞標記 `data-region="KR"` + `Beta`）。
+- **冷卻結束後一鍵補推指令（於 `C:\projects\webApp\kr-brokerage-fee` 執行）**：
+
+```powershell
+node C:\projects\webApp\webapp-kit\tools\gh-throttle.mjs acquire --wait 300 --wait-cooldown --owner kr-brokerage-fee-dev; if ($LASTEXITCODE -eq 0) { gh repo create peterkuo/kr-brokerage-fee --public --source=. --remote=origin --description "Checks statutory Korean real estate brokerage commission ceilings (복비) and VAT for sale, Jeonse, and Wolse transactions."; git push -u origin main; gh api -X POST repos/peterkuo/kr-brokerage-fee/pages -f "source[branch]=main" -f "source[path]=/" -f build_type=legacy; gh api -X PATCH repos/peterkuo/kr-brokerage-fee -f homepage="https://peterkuo.github.io/kr-brokerage-fee/"; node C:\projects\webApp\webapp-kit\tools\publish-app.mjs kr-brokerage-fee --publish --queue }
+```
+
+## 本機預覽、測試與 Local 清單指令
+```powershell
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs kr-brokerage-fee --strict
+node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs kr-brokerage-fee
+node C:\projects\webApp\webapp-kit\tools\catalog.mjs --refresh
+```

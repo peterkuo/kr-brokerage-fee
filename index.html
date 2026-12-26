@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Checks statutory Korean real estate brokerage commission ceilings (복비) and VAT for sale, Jeonse, and Wolse transactions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Korea Brokerage Fee Cap">
+  <meta property="og:description" content="Checks statutory Korean real estate brokerage commission ceilings (복비) and VAT for sale, Jeonse, and Wolse transactions.">
+  <title>Korea Brokerage Fee Cap</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./fee-calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body data-region="KR">
+  <main data-region="KR">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="title-row">
+          <strong data-text="appTitle">Korea Brokerage Fee Cap</strong>
+          <span class="region-badge" dir="ltr" data-text="regionTag">KR</span>
+        </div>
+        <small class="ver-line" dir="ltr"><span id="version"></span><span> · Beta</span><span class="byline"> by TaiOne</span></small>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="card inputs-card" aria-labelledby="inputSectionTitle">
+        <h1 id="inputSectionTitle" class="sr-only" data-text="appTitle">Korea Brokerage Fee Cap</h1>
+
+        <div class="field-group">
+          <span class="field-label" data-text="propertyLegend">Property type</span>
+          <div class="seg-group" role="group" aria-label="Property type">
+            <button id="propHouse" type="button" class="seg-btn" data-prop="house" data-text="propHouse" aria-pressed="true">House / Apt</button>
+            <button id="propOfficetel" type="button" class="seg-btn" data-prop="officetel" data-text="propOfficetel" aria-pressed="false">Officetel ≤85㎡</button>
+            <button id="propOther" type="button" class="seg-btn" data-prop="other" data-text="propOther" aria-pressed="false">Commercial / Land</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-text="dealLegend">Transaction</span>
+          <div class="seg-group" role="group" aria-label="Transaction">
+            <button id="dealSale" type="button" class="seg-btn" data-deal="sale" data-text="dealSale" aria-pressed="true">Sale</button>
+            <button id="dealJeonse" type="button" class="seg-btn" data-deal="jeonse" data-text="dealJeonse" aria-pressed="false">Jeonse</button>
+            <button id="dealWolse" type="button" class="seg-btn" data-deal="wolse" data-text="dealWolse" aria-pressed="false">Wolse</button>
+          </div>
+        </div>
+
+        <div class="amount-grid">
+          <label class="input-field" for="amountInput">
+            <span id="amountLabel" class="field-label" data-text="amountLabelSale">Sale price (10,000 KRW)</span>
+            <input id="amountInput" type="number" inputmode="decimal" min="0" step="any" placeholder="85000">
+            <small id="amountHint" class="unit-hint" dir="ltr"></small>
+          </label>
+
+          <label id="rentField" class="input-field" for="rentInput" hidden>
+            <span class="field-label" data-text="rentLabel">Monthly rent (10,000 KRW)</span>
+            <input id="rentInput" type="number" inputmode="decimal" min="0" step="any" placeholder="60">
+            <small id="rentHint" class="unit-hint" dir="ltr"></small>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-text="vatLegend">Broker tax status (VAT)</span>
+          <div class="seg-group seg-2" role="group" aria-label="Broker tax status">
+            <button id="vatGeneral" type="button" class="seg-btn" data-vat="general" data-text="vatGeneral" aria-pressed="true">General (+10% VAT)</button>
+            <button id="vatSimplified" type="button" class="seg-btn" data-vat="simplified" data-text="vatSimplified" aria-pressed="false">Simplified (0% extra)</button>
+          </div>
+        </div>
+
+        <label class="input-field" for="quoteInput">
+          <span class="field-label" data-text="quoteLabel">Broker quote to verify (optional, 10,000 KRW)</span>
+          <input id="quoteInput" type="number" inputmode="decimal" min="0" step="any" placeholder="374">
+          <small id="quoteHint" class="unit-hint" dir="ltr"></small>
+        </label>
+
+        <div class="preset-row">
+          <span class="preset-caption" data-text="presetsLabel">Quick examples</span>
+          <div class="preset-chips">
+            <button id="presetSale" type="button" class="chip-btn" data-text="presetSale">Sale 8.5 eok</button>
+            <button id="presetJeonse" type="button" class="chip-btn" data-text="presetJeonse">Jeonse 3 eok</button>
+            <button id="presetWolse" type="button" class="chip-btn" data-text="presetWolse">Wolse 1000 / 35</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-live="polite">
+        <div class="result-head">
+          <span class="field-label" data-text="resultTitle">Statutory Ceiling (VAT incl.)</span>
+          <output id="totalCeiling" class="hero-amount" dir="ltr">₩0</output>
+          <p id="totalSub" class="hero-sub" data-text="resultPrompt">Enter transaction amounts to calculate the legal cap.</p>
+        </div>
+
+        <div id="quoteBanner" class="quote-banner" data-state="empty">
+          <span id="quoteBannerText" data-text="quoteEmpty">Optional: enter a broker's quote above to check for overcharging.</span>
+        </div>
+
+        <dl id="breakdownList" class="breakdown">
+          <div class="bd-row">
+            <dt data-text="rowBase">Converted base amount</dt>
+            <dd id="bdBase" dir="ltr">—</dd>
+          </div>
+          <div class="bd-row" id="bdRuleRow" hidden>
+            <dt></dt>
+            <dd id="bdRuleNote"></dd>
+          </div>
+          <div class="bd-row">
+            <dt data-text="rowRate">Max statutory rate</dt>
+            <dd id="bdRate">—</dd>
+          </div>
+          <div class="bd-row">
+            <dt data-text="rowLimit">Statutory cap limit</dt>
+            <dd id="bdLimit">—</dd>
+          </div>
+          <div class="bd-row">
+            <dt data-text="rowMaxFee">Max pre-VAT fee</dt>
+            <dd id="bdMaxFee" dir="ltr">—</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="bdVatLabel">VAT (10%)</dt>
+            <dd id="bdVat" dir="ltr">—</dd>
+          </div>
+        </dl>
+
+        <div class="action-row">
+          <button id="copySummary" type="button" class="primary-btn" data-text="copyResult">Copy breakdown</button>
+          <button id="shareLink" type="button" class="secondary-btn" data-text="shareResult">Share</button>
+          <button id="resetBtn" type="button" class="ghost-btn" data-text="reset">Reset</button>
+        </div>
+
+        <p id="disclaimerNote" class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+
+    <div id="errorFallback" class="error-banner" hidden>
+      <p id="errorFallbackMsg"></p>
+      <button id="reloadSafe" type="button">Reload</button>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-section">
+      <p data-text="guideIntro"></p>
+      <h3 data-text="guideWolseTitle"></h3>
+      <p data-text="guideWolseBody"></p>
+      <h3 data-text="guideVatTitle"></h3>
+      <p data-text="guideVatBody"></p>
+      <h3 data-text="guideOfficetelTitle"></h3>
+      <p data-text="guideOfficetelBody"></p>
+      <h3 data-text="guideShareTitle"></h3>
+      <p data-text="guideShareBody"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="kr-brokerage-fee.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-brokerage-fee&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
