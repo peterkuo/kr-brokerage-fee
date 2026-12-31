@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Checks statutory Korean real estate brokerage commission ceilings (복비) and VAT for sale, Jeonse, and Wolse transactions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Korea Brokerage Fee Cap">
+  <meta property="og:description" content="Checks statutory Korean real estate brokerage commission ceilings (복비) and VAT for sale, Jeonse, and Wolse transactions.">
+  <title>Korea Brokerage Fee Cap</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-2: #edeae0;
+  --ink: #1f2922;
+  --muted: #525e55;
+  --accent: #2f5444;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3ece7;
+  --line: #dcd8ca;
+  --ok: #1b5e34;
+  --ok-bg: #ebf5ee;
+  --ok-line: #b9dec5;
+  --warn: #9a2f15;
+  --warn-bg: #fef2f0;
+  --warn-line: #f6c2b8;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 4.5svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+main {
+  width: min(100%, 58rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brand-block {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.title-row strong {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.region-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.ver-line {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.ver-line .byline {
+  color: var(--muted);
+}
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+#help {
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.workspace {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+@media (min-width: 760px) {
+  .workspace {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 16px;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.field-group, .input-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border-radius: 12px;
+}
+.seg-group.seg-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.seg-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.amount-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+}
+.input-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 600 1.12rem/1.3 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.input-field input::placeholder {
+  color: #8b948d;
+  font-weight: 400;
+}
+.unit-hint {
+  min-height: 1.2em;
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-row {
+  display: grid;
+  gap: 6px;
+}
+.preset-caption {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.result-head {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.hero-amount {
+  font-size: clamp(1.75rem, 6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.hero-sub {
+  margin: 0;
+  min-height: 1.35em;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-banner {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.quote-banner[data-state="ok"] {
+  background: var(--ok-bg);
+  border-color: var(--ok-line);
+  color: var(--ok);
+}
+.quote-banner[data-state="over"] {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+  color: var(--warn);
+}
+
+.breakdown {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.bd-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.bd-row dt {
+  color: var(--muted);
+}
+.bd-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#bdRuleNote {
+  font-size: 0.82rem;
+  color: var(--accent);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.primary-btn {
+  flex: 2 1 8rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.secondary-btn {
+  flex: 1 1 5rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.ghost-btn {
+  flex: 1 1 4.5rem;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.error-banner {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0; }
+h3 { margin: 0.9rem 0 0.25rem; font-size: 0.98rem; }
+p { margin-top: 0.25rem; }
+.guide-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+footer { border-top: 1px solid var(--line); margin-top: 1.4rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-2);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 24rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast-undo {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body data-region="KR">
+  <main data-region="KR">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="title-row">
+          <strong data-text="appTitle">Korea Brokerage Fee Cap</strong>
+          <span class="region-badge" dir="ltr" data-text="regionTag">KR</span>
+        </div>
+        <small class="ver-line" dir="ltr"><span id="version"></span><span> · Beta</span><span class="byline"> by TaiOne</span></small>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="card inputs-card" aria-labelledby="inputSectionTitle">
+        <h1 id="inputSectionTitle" class="sr-only" data-text="appTitle">Korea Brokerage Fee Cap</h1>
+
+        <div class="field-group">
+          <span class="field-label" data-text="propertyLegend">Property type</span>
+          <div class="seg-group" role="group" aria-label="Property type">
+            <button id="propHouse" type="button" class="seg-btn" data-prop="house" data-text="propHouse" aria-pressed="true">House / Apt</button>
+            <button id="propOfficetel" type="button" class="seg-btn" data-prop="officetel" data-text="propOfficetel" aria-pressed="false">Officetel ≤85㎡</button>
+            <button id="propOther" type="button" class="seg-btn" data-prop="other" data-text="propOther" aria-pressed="false">Commercial / Land</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-text="dealLegend">Transaction</span>
+          <div class="seg-group" role="group" aria-label="Transaction">
+            <button id="dealSale" type="button" class="seg-btn" data-deal="sale" data-text="dealSale" aria-pressed="true">Sale</button>
+            <button id="dealJeonse" type="button" class="seg-btn" data-deal="jeonse" data-text="dealJeonse" aria-pressed="false">Jeonse</button>
+            <button id="dealWolse" type="button" class="seg-btn" data-deal="wolse" data-text="dealWolse" aria-pressed="false">Wolse</button>
+          </div>
+        </div>
+
+        <div class="amount-grid">
+          <label class="input-field" for="amountInput">
+            <span id="amountLabel" class="field-label" data-text="amountLabelSale">Sale price (10,000 KRW)</span>
+            <input id="amountInput" type="number" inputmode="decimal" min="0" step="any" placeholder="85000">
+            <small id="amountHint" class="unit-hint" dir="ltr"></small>
+          </label>
+
+          <label id="rentField" class="input-field" for="rentInput" hidden>
+            <span class="field-label" data-text="rentLabel">Monthly rent (10,000 KRW)</span>
+            <input id="rentInput" type="number" inputmode="decimal" min="0" step="any" placeholder="60">
+            <small id="rentHint" class="unit-hint" dir="ltr"></small>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-text="vatLegend">Broker tax status (VAT)</span>
+          <div class="seg-group seg-2" role="group" aria-label="Broker tax status">
+            <button id="vatGeneral" type="button" class="seg-btn" data-vat="general" data-text="vatGeneral" aria-pressed="true">General (+10% VAT)</button>
+            <button id="vatSimplified" type="button" class="seg-btn" data-vat="simplified" data-text="vatSimplified" aria-pressed="false">Simplified (0% extra)</button>
+          </div>
+        </div>
+
+        <label class="input-field" for="quoteInput">
+          <span class="field-label" data-text="quoteLabel">Broker quote to verify (optional, 10,000 KRW)</span>
+          <input id="quoteInput" type="number" inputmode="decimal" min="0" step="any" placeholder="374">
+          <small id="quoteHint" class="unit-hint" dir="ltr"></small>
+        </label>
+
+        <div class="preset-row">
+          <span class="preset-caption" data-text="presetsLabel">Quick examples</span>
+          <div class="preset-chips">
+            <button id="presetSale" type="button" class="chip-btn" data-text="presetSale">Sale 8.5 eok</button>
+            <button id="presetJeonse" type="button" class="chip-btn" data-text="presetJeonse">Jeonse 3 eok</button>
+            <button id="presetWolse" type="button" class="chip-btn" data-text="presetWolse">Wolse 1000 / 35</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-live="polite">
+        <div class="result-head">
+          <span class="field-label" data-text="resultTitle">Statutory Ceiling (VAT incl.)</span>
+          <output id="totalCeiling" class="hero-amount" dir="ltr">₩0</output>
+          <p id="totalSub" class="hero-sub" data-text="resultPrompt">Enter transaction amounts to calculate the legal cap.</p>
+        </div>
+
+        <div id="quoteBanner" class="quote-banner" data-state="empty">
+          <span id="quoteBannerText" data-text="quoteEmpty">Optional: enter a broker's quote above to check for overcharging.</span>
+        </div>
+
+        <dl id="breakdownList" class="breakdown">
+          <div class="bd-row">
+            <dt data-text="rowBase">Converted base amount</dt>
+            <dd id="bdBase" dir="ltr">—</dd>
+          </div>
+          <div class="bd-row" id="bdRuleRow" hidden>
+            <dt></dt>
+            <dd id="bdRuleNote"></dd>
+          </div>
+          <div class="bd-row">
+            <dt data-text="rowRate">Max statutory rate</dt>
+            <dd id="bdRate">—</dd>
+          </div>
+          <div class="bd-row">
+            <dt data-text="rowLimit">Statutory cap limit</dt>
+            <dd id="bdLimit">—</dd>
+          </div>
+          <div class="bd-row">
+            <dt data-text="rowMaxFee">Max pre-VAT fee</dt>
+            <dd id="bdMaxFee" dir="ltr">—</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="bdVatLabel">VAT (10%)</dt>
+            <dd id="bdVat" dir="ltr">—</dd>
+          </div>
+        </dl>
+
+        <div class="action-row">
+          <button id="copySummary" type="button" class="primary-btn" data-text="copyResult">Copy breakdown</button>
+          <button id="shareLink" type="button" class="secondary-btn" data-text="shareResult">Share</button>
+          <button id="resetBtn" type="button" class="ghost-btn" data-text="reset">Reset</button>
+        </div>
+
+        <p id="disclaimerNote" class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+
+    <div id="errorFallback" class="error-banner" hidden>
+      <p id="errorFallbackMsg"></p>
+      <button id="reloadSafe" type="button">Reload</button>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-section">
+      <p data-text="guideIntro"></p>
+      <h3 data-text="guideWolseTitle"></h3>
+      <p data-text="guideWolseBody"></p>
+      <h3 data-text="guideVatTitle"></h3>
+      <p data-text="guideVatBody"></p>
+      <h3 data-text="guideOfficetelTitle"></h3>
+      <p data-text="guideOfficetelBody"></p>
+      <h3 data-text="guideShareTitle"></h3>
+      <p data-text="guideShareBody"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-brokerage-fee&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Hard region-limited app (KR): UI supports Korean (ko) and English (en); other locales fall back to en.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Korea Brokerage Fee Cap",
+    "regionTag": "KR",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "propertyLegend": "Property type",
+    "propHouse": "House / Apt",
+    "propOfficetel": "Officetel ≤85㎡",
+    "propOther": "Commercial / Land",
+    "dealLegend": "Transaction",
+    "dealSale": "Sale",
+    "dealJeonse": "Jeonse",
+    "dealWolse": "Wolse",
+    "amountLabelSale": "Sale price (10,000 KRW)",
+    "amountLabelJeonse": "Jeonse deposit (10,000 KRW)",
+    "amountLabelWolse": "Security deposit (10,000 KRW)",
+    "rentLabel": "Monthly rent (10,000 KRW)",
+    "vatLegend": "Broker tax status (VAT)",
+    "vatGeneral": "General (+10% VAT)",
+    "vatSimplified": "Simplified (0% extra)",
+    "quoteLabel": "Broker quote to verify (optional, 10,000 KRW)",
+    "quotePlaceholder": "e.g. 374",
+    "amountPlaceholder": "e.g. 85000",
+    "depositPlaceholder": "e.g. 30000",
+    "rentPlaceholder": "e.g. 60",
+    "presetsLabel": "Quick examples",
+    "presetSale": "Sale 8.5 eok",
+    "presetJeonse": "Jeonse 3 eok",
+    "presetWolse": "Wolse 1000 / 35",
+    "resultTitle": "Statutory Ceiling (VAT incl.)",
+    "resultSub": "Pre-VAT cap {fee} + VAT {vat}",
+    "resultPrompt": "Enter transaction amounts to calculate the legal cap.",
+    "quoteEmpty": "Optional: enter a broker's quote above to check for overcharging.",
+    "quoteOk": "Within statutory cap ({diff} below ceiling)",
+    "quoteExact": "Matches statutory maximum exactly",
+    "quoteOver": "Exceeds legal cap by {diff}!",
+    "quoteSimplifiedHint": "Simplified taxpayers cannot add 10% VAT on top of the statutory fee.",
+    "rowBase": "Converted base amount",
+    "rowRate": "Max statutory rate",
+    "rowRaw": "Calculated fee",
+    "rowLimit": "Statutory cap limit",
+    "rowMaxFee": "Max pre-VAT fee",
+    "rowVat": "VAT ({pct}%)",
+    "noLimit": "None (negotiable)",
+    "capAppliedText": "{limit} limit applied (raw {raw})",
+    "wolseRule70": "Under 50M rule: deposit + rent × 70",
+    "wolseRule100": "Standard rule: deposit + rent × 100",
+    "bracket_house_sale_1": "House sale < 50M KRW",
+    "bracket_house_sale_2": "House sale 50M – < 200M",
+    "bracket_house_sale_3": "House sale 200M – < 900M",
+    "bracket_house_sale_4": "House sale 900M – < 1.2B",
+    "bracket_house_sale_5": "House sale 1.2B – < 1.5B",
+    "bracket_house_sale_6": "House sale ≥ 1.5B KRW",
+    "bracket_house_lease_1": "House lease < 50M KRW",
+    "bracket_house_lease_2": "House lease 50M – < 100M",
+    "bracket_house_lease_3": "House lease 100M – < 600M",
+    "bracket_house_lease_4": "House lease 600M – < 1.2B",
+    "bracket_house_lease_5": "House lease 1.2B – < 1.5B",
+    "bracket_house_lease_6": "House lease ≥ 1.5B KRW",
+    "bracket_officetel_sale": "Residential officetel ≤85㎡ sale",
+    "bracket_officetel_lease": "Residential officetel ≤85㎡ lease",
+    "bracket_other_all": "Non-residential / commercial / land",
+    "copyResult": "Copy breakdown",
+    "shareResult": "Share",
+    "reset": "Reset",
+    "undo": "Undo",
+    "copiedToast": "Summary & link copied.",
+    "copyFailedToast": "Copy failed. Select the text manually.",
+    "resetToast": "Inputs cleared.",
+    "presetToast": "Sample loaded.",
+    "disclaimer": "For local estimation reference only based on the Enforcement Rule of the Licensed Real Estate Agents Act (Annex 1, effective Oct 19, 2021). Not formal legal or tax advice.",
+    "guideIntro": "Statutory brokerage fees (복비) in South Korea are legal ceilings, not fixed prices. You can negotiate rates downward before signing, and charging even ₩1 over the ceiling is illegal.",
+    "guideWolseTitle": "Wolse conversion & ×70 rule",
+    "guideWolseBody": "Wolse uses Deposit + (Monthly Rent × 100). If that sum is under ₩50,000,000, the statutory rule switches to Deposit + (Monthly Rent × 70).",
+    "guideVatTitle": "General vs. Simplified VAT",
+    "guideVatBody": "General-taxpayer agencies may charge 10% VAT on top of the commission. Simplified-taxpayer agencies cannot charge an extra 10% (or 4%) VAT above the statutory cap.",
+    "guideOfficetelTitle": "Officetel & Commercial",
+    "guideOfficetelBody": "Officetels ≤85㎡ with a private kitchen, flush toilet, and bath follow 0.5% (sale) / 0.4% (lease). Commercial spaces, land, and non-residential officetels are capped at 0.9%.",
+    "guideShareTitle": "Share & bookmark",
+    "guideShareBody": "The Share / Copy button puts your current calculation inputs in the URL hash (#) on your device only. No numbers are uploaded anywhere.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "부동산 복비 상한 검산기",
+    "regionTag": "KR",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "propertyLegend": "매물 유형",
+    "propHouse": "주택 (아파트·빌라)",
+    "propOfficetel": "주거용 오피스텔 ≤85㎡",
+    "propOther": "상가·토지·업무용",
+    "dealLegend": "거래 유형",
+    "dealSale": "매매·교환",
+    "dealJeonse": "전세",
+    "dealWolse": "월세",
+    "amountLabelSale": "매매가 (만원)",
+    "amountLabelJeonse": "전세 보증금 (만원)",
+    "amountLabelWolse": "월세 보증금 (만원)",
+    "rentLabel": "월세 (만원)",
+    "vatLegend": "중개사무소 과세 구분",
+    "vatGeneral": "일반과세 (+부가세 10%)",
+    "vatSimplified": "간이과세 (별도 0%)",
+    "quoteLabel": "중개사 청구액 검산 (선택, 만원)",
+    "quotePlaceholder": "예: 374",
+    "amountPlaceholder": "예: 85000",
+    "depositPlaceholder": "예: 30000",
+    "rentPlaceholder": "예: 60",
+    "presetsLabel": "빠른 예시",
+    "presetSale": "매매 8.5억",
+    "presetJeonse": "전세 3억",
+    "presetWolse": "월세 1000 / 35",
+    "resultTitle": "법정 상한 총액 (부가세 포함)",
+    "resultSub": "복비 상한 {fee} + 부가세 {vat}",
+    "resultPrompt": "거래 금액을 입력하면 법정 상한이 바로 계산됩니다.",
+    "quoteEmpty": "선택 입력: 중개사가 제시한 금액을 넣으면 초과 여부를 검산합니다.",
+    "quoteOk": "법정 상한 이내 (상한보다 {diff} 여유)",
+    "quoteExact": "법정 상한 금액과 정확히 일치합니다",
+    "quoteOver": "법정 상한 초과! {diff} 과다 청구",
+    "quoteSimplifiedHint": "간이과세자는 일반과세자처럼 부가세 10%를 별도 청구할 수 없습니다.",
+    "rowBase": "적용 거래금액",
+    "rowRate": "법정 상한요율",
+    "rowRaw": "산출 금액",
+    "rowLimit": "법정 한도액",
+    "rowMaxFee": "복비 상한 (부가세 전)",
+    "rowVat": "부가가치세 ({pct}%)",
+    "noLimit": "한도 없음 (요율 내 협의)",
+    "capAppliedText": "한도 {limit} 적용 (산출 {raw})",
+    "wolseRule70": "5천만 미만 특례: 보증금 + 월세×70",
+    "wolseRule100": "일반 환산: 보증금 + 월세×100",
+    "bracket_house_sale_1": "주택 매매 5천만 미만",
+    "bracket_house_sale_2": "주택 매매 5천만~2억 미만",
+    "bracket_house_sale_3": "주택 매매 2억~9억 미만",
+    "bracket_house_sale_4": "주택 매매 9억~12억 미만",
+    "bracket_house_sale_5": "주택 매매 12억~15억 미만",
+    "bracket_house_sale_6": "주택 매매 15억 이상",
+    "bracket_house_lease_1": "주택 임대차 5천만 미만",
+    "bracket_house_lease_2": "주택 임대차 5천만~1억 미만",
+    "bracket_house_lease_3": "주택 임대차 1억~6억 미만",
+    "bracket_house_lease_4": "주택 임대차 6억~12억 미만",
+    "bracket_house_lease_5": "주택 임대차 12억~15억 미만",
+    "bracket_house_lease_6": "주택 임대차 15억 이상",
+    "bracket_officetel_sale": "주거용 오피스텔(≤85㎡) 매매",
+    "bracket_officetel_lease": "주거용 오피스텔(≤85㎡) 임대차",
+    "bracket_other_all": "주택 외(상가·토지·업무용 오피스텔)",
+    "copyResult": "결과 복사",
+    "shareResult": "공유",
+    "reset": "초기화",
+    "undo": "실행 취소",
+    "copiedToast": "계산 내역과 링크를 복사했습니다.",
+    "copyFailedToast": "복사에 실패했습니다. 직접 선택해 복사하세요.",
+    "resetToast": "입력값을 초기화했습니다.",
+    "presetToast": "예시를 불러왔습니다.",
+    "disclaimer": "본 검산 결과는 「공인중개사법 시행규칙」 별표 1(2021.10.19 시행) 기준에 따른 기기 내 참고용 시산이며, 공식 법률·세무 자문이 아닙니다.",
+    "guideIntro": "법정 중개보수(복비)는 고정 요금이 아니라 ‘최대 상한선’입니다. 계약 전 요율 인하 협의가 가능하며, 상한을 1원이라도 초과해 청구하는 것은 불법입니다.",
+    "guideWolseTitle": "월세 환산보증금 및 ×70 특례",
+    "guideWolseBody": "원칙은 ‘보증금 + (월세 × 100)’이지만, 이 합계가 5,000만 원 미만일 때는 ‘보증금 + (월세 × 70)’으로 낮춰 계산합니다.",
+    "guideVatTitle": "일반과세 vs 간이과세 부가세",
+    "guideVatBody": "일반과세 중개사무소는 복비의 10%를 부가세로 별도 청구할 수 있습니다. 간이과세자는 10% 또는 4%를 별도 가산해 상한을 넘겨 받을 수 없습니다.",
+    "guideOfficetelTitle": "주거용 오피스텔 및 주택 외",
+    "guideOfficetelBody": "전용 85㎡ 이하이면서 전용 입식 부엌·화장실·목욕시설을 갖춘 오피스텔은 매매 0.5%, 임대차 0.4% 상한입니다. 상가·토지·업무용은 0.9% 이내 협의입니다.",
+    "guideShareTitle": "링크 공유 및 기기 내 저장",
+    "guideShareBody": "공유·복사 링크는 입력 조건을 주소(# 해시)에만 담으며, 입력 금액은 서버로 전송되지 않고 기기 내에만 남습니다.",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const MAN_WON = 10_000;
+const EOK_WON = 100_000_000;
+
+const HOUSE_SALE_BRACKETS = [
+  { maxExclusive: 50_000_000, ratePerMille: 6, limitWon: 250_000, id: 'house_sale_1' },
+  { maxExclusive: 200_000_000, ratePerMille: 5, limitWon: 800_000, id: 'house_sale_2' },
+  { maxExclusive: 900_000_000, ratePerMille: 4, limitWon: null, id: 'house_sale_3' },
+  { maxExclusive: 1_200_000_000, ratePerMille: 5, limitWon: null, id: 'house_sale_4' },
+  { maxExclusive: 1_500_000_000, ratePerMille: 6, limitWon: null, id: 'house_sale_5' },
+  { maxExclusive: Infinity, ratePerMille: 7, limitWon: null, id: 'house_sale_6' }
+];
+
+const HOUSE_LEASE_BRACKETS = [
+  { maxExclusive: 50_000_000, ratePerMille: 5, limitWon: 200_000, id: 'house_lease_1' },
+  { maxExclusive: 100_000_000, ratePerMille: 4, limitWon: 300_000, id: 'house_lease_2' },
+  { maxExclusive: 600_000_000, ratePerMille: 3, limitWon: null, id: 'house_lease_3' },
+  { maxExclusive: 1_200_000_000, ratePerMille: 4, limitWon: null, id: 'house_lease_4' },
+  { maxExclusive: 1_500_000_000, ratePerMille: 5, limitWon: null, id: 'house_lease_5' },
+  { maxExclusive: Infinity, ratePerMille: 6, limitWon: null, id: 'house_lease_6' }
+];
+
+function sanitizeNonNeg(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function manToWon(manValue) {
+  return Math.round(sanitizeNonNeg(manValue) * MAN_WON);
+}
+
+function lookupBracket(propertyType, dealType, baseWon) {
+  if (propertyType === 'officetel') {
+    return dealType === 'sale'
+      ? { ratePerMille: 5, limitWon: null, id: 'officetel_sale' }
+      : { ratePerMille: 4, limitWon: null, id: 'officetel_lease' };
+  }
+  if (propertyType === 'other') {
+    return { ratePerMille: 9, limitWon: null, id: 'other_all' };
+  }
+  const table = dealType === 'sale' ? HOUSE_SALE_BRACKETS : HOUSE_LEASE_BRACKETS;
+  return table.find(row => baseWon < row.maxExclusive) || table[table.length - 1];
+}
+
+function calculateBrokerageFee(input) {
+  const propertyType = ['house', 'officetel', 'other'].includes(input?.propertyType)
+    ? input.propertyType
+    : 'house';
+  const dealType = ['sale', 'jeonse', 'wolse'].includes(input?.dealType)
+    ? input.dealType
+    : 'sale';
+  const vatMode = input?.vatMode === 'simplified' ? 'simplified' : 'general';
+
+  const amountWon = manToWon(input?.amountMan);
+  const monthlyRentWon = dealType === 'wolse' ? manToWon(input?.monthlyRentMan) : 0;
+
+  let baseWon = amountWon;
+  let wolseRule = 'none';
+  let wolseMultiplier = 0;
+
+  if (dealType === 'wolse') {
+    const rawConverted = amountWon + monthlyRentWon * 100;
+    if (monthlyRentWon > 0 && rawConverted < 50_000_000) {
+      baseWon = amountWon + monthlyRentWon * 70;
+      wolseRule = 'under50m_x70';
+      wolseMultiplier = 70;
+    } else if (monthlyRentWon > 0) {
+      baseWon = rawConverted;
+      wolseRule = 'standard_x100';
+      wolseMultiplier = 100;
+    } else {
+      baseWon = amountWon;
+      wolseRule = 'zero_rent';
+      wolseMultiplier = 100;
+    }
+  }
+
+  const bracket = lookupBracket(propertyType, dealType, baseWon);
+  const rawFeeWon = Math.floor((baseWon * bracket.ratePerMille) / 1000);
+  const capApplied = bracket.limitWon !== null && rawFeeWon > bracket.limitWon;
+  const maxFeeWon = capApplied ? bracket.limitWon : rawFeeWon;
+  const vatWon = vatMode === 'general' ? Math.floor(maxFeeWon / 10) : 0;
+  const maxTotalWon = maxFeeWon + vatWon;
+
+  const hasQuote = input?.quoteMan !== undefined && input?.quoteMan !== null &&
+    String(input.quoteMan).trim() !== '' && Number(input.quoteMan) > 0;
+  const quoteWon = hasQuote ? manToWon(input.quoteMan) : null;
+
+  let quoteStatus = 'none';
+  let quoteDiffWon = 0;
+  if (quoteWon !== null && baseWon > 0) {
+    quoteDiffWon = quoteWon - maxTotalWon;
+    quoteStatus = quoteDiffWon > 0 ? 'over' : 'ok';
+  } else if (quoteWon !== null && baseWon === 0) {
+    quoteDiffWon = quoteWon;
+    quoteStatus = quoteWon > 0 ? 'over' : 'ok';
+  }
+
+  return {
+    propertyType,
+    dealType,
+    vatMode,
+    amountWon,
+    monthlyRentWon,
+    baseWon,
+    wolseRule,
+    wolseMultiplier,
+    bracketId: bracket.id,
+    ratePerMille: bracket.ratePerMille,
+    ratePercent: bracket.ratePerMille / 10,
+    limitWon: bracket.limitWon,
+    rawFeeWon,
+    capApplied,
+    maxFeeWon,
+    vatWon,
+    maxTotalWon,
+    quoteWon,
+    quoteStatus,
+    quoteDiffWon
+  };
+}
+
+function formatWon(won, lang = 'ko') {
+  const n = Math.round(Number(won) || 0);
+  const formatted = n.toLocaleString('en-US');
+  return lang === 'ko' ? `${formatted}원` : `₩${formatted}`;
+}
+
+function formatKoreanUnits(won, lang = 'ko') {
+  const n = Math.round(Number(won) || 0);
+  if (n === 0) return lang === 'ko' ? '0원' : '₩0';
+  const eok = Math.floor(n / EOK_WON);
+  const remAfterEok = n % EOK_WON;
+  const man = Math.floor(remAfterEok / MAN_WON);
+  const restWon = remAfterEok % MAN_WON;
+  if (lang === 'ko') {
+    const parts = [];
+    if (eok > 0) parts.push(`${eok.toLocaleString('en-US')}억`);
+    if (man > 0) parts.push(`${man.toLocaleString('en-US')}만`);
+    if (restWon > 0) parts.push(`${restWon.toLocaleString('en-US')}`);
+    return parts.join(' ') + '원';
+  }
+  const parts = [];
+  if (eok > 0) parts.push(`${eok.toLocaleString('en-US')} eok`);
+  if (man > 0) parts.push(`${man.toLocaleString('en-US')} man`);
+  if (restWon > 0) parts.push(`${restWon.toLocaleString('en-US')}`);
+  return `₩${n.toLocaleString('en-US')} (${parts.join(' ')})`;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    MAN_WON,
+    EOK_WON,
+    HOUSE_SALE_BRACKETS,
+    HOUSE_LEASE_BRACKETS,
+    manToWon,
+    lookupBracket,
+    calculateBrokerageFee,
+    formatWon,
+    formatKoreanUnits
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'kr-brokerage-fee.language';
+const stateStorageKey = 'kr-brokerage-fee.state';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1800, undoAction = null) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.replaceChildren();
+  const msgNode = document.createElement('span');
+  msgNode.textContent = String(message ?? '');
+  toast.append(msgNode);
+  if (typeof undoAction === 'function') {
+    const lang = document.documentElement.lang;
+    const dict = messages[lang] || messages.en;
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toast-undo';
+    undoBtn.textContent = dict.undo;
+    undoBtn.onclick = () => {
+      hideToast();
+      undoAction();
+    };
+    toast.append(undoBtn);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function reportRuntimeError(err) {
+  const box = el('errorFallback');
+  const msg = el('errorFallbackMsg');
+  if (!box || !msg) return;
+  msg.textContent = err?.message ? String(err.message) : 'Unexpected error';
+  box.hidden = false;
+}
+window.addEventListener('error', e => reportRuntimeError(e.error || e));
+window.addEventListener('unhandledrejection', e => reportRuntimeError(e.reason));
+el('reloadSafe').onclick = () => {
+  try { localStorage.removeItem('archive:kr-brokerage-fee:v002:' + stateStorageKey); } catch {}
+  state = { ...DEFAULT_STATE };
+  syncControlsFromState();
+  translate();
+  el('errorFallback').hidden = true;
+};
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:kr-brokerage-fee:v002:' + langStorageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+const DEFAULT_STATE = {
+  schemaVersion: 1,
+  propertyType: 'house',
+  dealType: 'sale',
+  amountMan: '',
+  monthlyRentMan: '',
+  vatMode: 'general',
+  quoteMan: ''
+};
+
+let state = { ...DEFAULT_STATE };
+let lastUndoSnapshot = null;
+
+function isInputDirty() {
+  return Boolean(
+    String(state.amountMan || '').trim() ||
+    String(state.monthlyRentMan || '').trim() ||
+    String(state.quoteMan || '').trim()
+  );
+}
+
+function sanitizeState(raw) {
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_STATE };
+  return {
+    schemaVersion: 1,
+    propertyType: ['house', 'officetel', 'other'].includes(raw.propertyType) ? raw.propertyType : 'house',
+    dealType: ['sale', 'jeonse', 'wolse'].includes(raw.dealType) ? raw.dealType : 'sale',
+    amountMan: typeof raw.amountMan === 'string' || typeof raw.amountMan === 'number'
+      ? String(raw.amountMan).slice(0, 16)
+      : '',
+    monthlyRentMan: typeof raw.monthlyRentMan === 'string' || typeof raw.monthlyRentMan === 'number'
+      ? String(raw.monthlyRentMan).slice(0, 16)
+      : '',
+    vatMode: raw.vatMode === 'simplified' ? 'simplified' : 'general',
+    quoteMan: typeof raw.quoteMan === 'string' || typeof raw.quoteMan === 'number'
+      ? String(raw.quoteMan).slice(0, 16)
+      : ''
+  };
+}
+
+function loadFromHash() {
+  if (!location.hash || location.hash.length < 2) return null;
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has('prop') && !params.has('deal') && !params.has('amt')) return null;
+  return sanitizeState({
+    propertyType: params.get('prop'),
+    dealType: params.get('deal'),
+    amountMan: params.get('amt') ?? '',
+    monthlyRentMan: params.get('rent') ?? '',
+    vatMode: params.get('vat'),
+    quoteMan: params.get('quote') ?? ''
+  });
+}
+
+function loadState() {
+  const fromHash = loadFromHash();
+  if (fromHash) return fromHash;
+  try {
+    const saved = localStorage.getItem('archive:kr-brokerage-fee:v002:' + stateStorageKey);
+    if (saved) return sanitizeState(JSON.parse(saved));
+  } catch {}
+  return { ...DEFAULT_STATE };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:kr-brokerage-fee:v002:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function buildShareHash() {
+  const params = new URLSearchParams();
+  params.set('prop', state.propertyType);
+  params.set('deal', state.dealType);
+  if (String(state.amountMan).trim()) params.set('amt', String(state.amountMan).trim());
+  if (state.dealType === 'wolse' && String(state.monthlyRentMan).trim()) {
+    params.set('rent', String(state.monthlyRentMan).trim());
+  }
+  params.set('vat', state.vatMode);
+  if (String(state.quoteMan).trim()) params.set('quote', String(state.quoteMan).trim());
+  return '#' + params.toString();
+}
+
+function buildShareUrl() {
+  const hash = buildShareHash();
+  if (location.protocol === 'file:') return hash;
+  const url = new URL(location.href);
+  url.hash = hash;
+  return url.toString();
+}
+
+function syncControlsFromState() {
+  for (const btn of document.querySelectorAll('[data-prop]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.prop === state.propertyType));
+  }
+  for (const btn of document.querySelectorAll('[data-deal]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.deal === state.dealType));
+  }
+  for (const btn of document.querySelectorAll('[data-vat]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.vat === state.vatMode));
+  }
+  el('amountInput').value = state.amountMan;
+  el('rentInput').value = state.monthlyRentMan;
+  el('quoteInput').value = state.quoteMan;
+  el('rentField').hidden = state.dealType !== 'wolse';
+}
+
+function renderCalculation() {
+  const lang = currentLang();
+  const t = messages[lang] || messages.en;
+  const res = calculateBrokerageFee(state);
+
+  // Live unit hints
+  el('amountHint').textContent = state.amountMan !== '' && Number(state.amountMan) > 0
+    ? formatKoreanUnits(res.amountWon, lang)
+    : '';
+  el('rentHint').textContent = state.dealType === 'wolse' && state.monthlyRentMan !== '' && Number(state.monthlyRentMan) > 0
+    ? formatKoreanUnits(res.monthlyRentWon, lang)
+    : '';
+  el('quoteHint').textContent = state.quoteMan !== '' && Number(state.quoteMan) > 0
+    ? formatKoreanUnits(res.quoteWon, lang)
+    : '';
+
+  // Main result
+  const hasBase = res.baseWon > 0;
+  el('totalCeiling').textContent = formatWon(res.maxTotalWon, lang);
+  el('totalSub').textContent = hasBase
+    ? t.resultSub.replace('{fee}', formatWon(res.maxFeeWon, lang)).replace('{vat}', formatWon(res.vatWon, lang))
+    : t.resultPrompt;
+
+  // Breakdown
+  el('bdBase').textContent = hasBase ? formatKoreanUnits(res.baseWon, lang) : '—';
+  const ruleRow = el('bdRuleRow');
+  if (state.dealType === 'wolse' && res.monthlyRentWon > 0) {
+    ruleRow.hidden = false;
+    el('bdRuleNote').textContent = res.wolseRule === 'under50m_x70' ? t.wolseRule70 : t.wolseRule100;
+  } else {
+    ruleRow.hidden = true;
+    el('bdRuleNote').textContent = '';
+  }
+
+  const bracketLabel = t['bracket_' + res.bracketId] || '';
+  el('bdRate').textContent = hasBase ? `${res.ratePercent}% (${bracketLabel})` : '—';
+  el('bdLimit').textContent = !hasBase
+    ? '—'
+    : res.limitWon === null
+      ? t.noLimit
+      : res.capApplied
+        ? t.capAppliedText.replace('{limit}', formatWon(res.limitWon, lang)).replace('{raw}', formatWon(res.rawFeeWon, lang))
+        : formatWon(res.limitWon, lang);
+  el('bdMaxFee').textContent = hasBase ? formatWon(res.maxFeeWon, lang) : '—';
+  const vatPct = res.vatMode === 'general' ? 10 : 0;
+  el('bdVatLabel').textContent = t.rowVat.replace('{pct}', String(vatPct));
+  el('bdVat').textContent = hasBase ? formatWon(res.vatWon, lang) : '—';
+
+  // Quote check banner
+  const banner = el('quoteBanner');
+  const bannerText = el('quoteBannerText');
+  if (res.quoteStatus === 'none') {
+    banner.dataset.state = 'empty';
+    bannerText.textContent = t.quoteEmpty;
+  } else if (res.quoteStatus === 'over') {
+    banner.dataset.state = 'over';
+    const baseMsg = t.quoteOver.replace('{diff}', formatWon(res.quoteDiffWon, lang));
+    bannerText.textContent = res.vatMode === 'simplified' ? `${baseMsg} · ${t.quoteSimplifiedHint}` : baseMsg;
+  } else {
+    banner.dataset.state = 'ok';
+    bannerText.textContent = res.quoteDiffWon === 0
+      ? t.quoteExact
+      : t.quoteOk.replace('{diff}', formatWon(Math.abs(res.quoteDiffWon), lang));
+  }
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const amountLabelKey = state.dealType === 'sale'
+    ? 'amountLabelSale'
+    : state.dealType === 'jeonse'
+      ? 'amountLabelJeonse'
+      : 'amountLabelWolse';
+  el('amountLabel').textContent = t[amountLabelKey];
+  el('amountInput').placeholder = state.dealType === 'sale' ? t.amountPlaceholder : t.depositPlaceholder;
+  el('rentInput').placeholder = t.rentPlaceholder;
+  el('quoteInput').placeholder = t.quotePlaceholder;
+
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'kr-brokerage-fee', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderCalculation();
+}
+
+function updateState(patch, persist = true) {
+  state = { ...state, ...patch };
+  syncControlsFromState();
+  translate();
+  if (persist) saveState();
+}
+
+function buildSummaryText() {
+  const lang = currentLang();
+  const t = messages[lang] || messages.en;
+  const res = calculateBrokerageFee(state);
+  const propMap = { house: t.propHouse, officetel: t.propOfficetel, other: t.propOther };
+  const dealMap = { sale: t.dealSale, jeonse: t.dealJeonse, wolse: t.dealWolse };
+  const vatMap = { general: t.vatGeneral, simplified: t.vatSimplified };
+  const lines = [
+    `[${t.appTitle}]`,
+    `${propMap[res.propertyType]} · ${dealMap[res.dealType]} · ${vatMap[res.vatMode]}`,
+    `${t.rowBase}: ${formatKoreanUnits(res.baseWon, lang)}`,
+    `${t.rowRate}: ${res.ratePercent}%`,
+    `${t.rowMaxFee}: ${formatWon(res.maxFeeWon, lang)}`,
+    `${t.resultTitle}: ${formatWon(res.maxTotalWon, lang)}`
+  ];
+  if (res.quoteWon !== null) {
+    lines.push(`${t.quoteLabel}: ${formatWon(res.quoteWon, lang)} (${el('quoteBannerText').textContent})`);
+  }
+  if (location.protocol !== 'file:') lines.push(buildShareUrl());
+  return lines.join('\n');
+}
+
+async function copyText(text) {
+  const t = messages[currentLang()] || messages.en;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copiedToast);
+      return;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    showToast(ok ? t.copiedToast : t.copyFailedToast);
+  } catch {
+    showToast(t.copyFailedToast);
+  }
+}
+
+for (const btn of document.querySelectorAll('[data-prop]')) {
+  btn.onclick = () => updateState({ propertyType: btn.dataset.prop });
+}
+for (const btn of document.querySelectorAll('[data-deal]')) {
+  btn.onclick = () => updateState({ dealType: btn.dataset.deal });
+}
+for (const btn of document.querySelectorAll('[data-vat]')) {
+  btn.onclick = () => updateState({ vatMode: btn.dataset.vat });
+}
+
+el('amountInput').oninput = e => updateState({ amountMan: e.target.value });
+el('rentInput').oninput = e => updateState({ monthlyRentMan: e.target.value });
+el('quoteInput').oninput = e => updateState({ quoteMan: e.target.value });
+
+el('presetSale').onclick = () => {
+  updateState({ propertyType: 'house', dealType: 'sale', amountMan: '85000', monthlyRentMan: '', vatMode: 'general', quoteMan: '' });
+  showToast((messages[currentLang()] || messages.en).presetToast);
+};
+el('presetJeonse').onclick = () => {
+  updateState({ propertyType: 'house', dealType: 'jeonse', amountMan: '30000', monthlyRentMan: '', vatMode: 'general', quoteMan: '' });
+  showToast((messages[currentLang()] || messages.en).presetToast);
+};
+el('presetWolse').onclick = () => {
+  updateState({ propertyType: 'house', dealType: 'wolse', amountMan: '1000', monthlyRentMan: '35', vatMode: 'general', quoteMan: '' });
+  showToast((messages[currentLang()] || messages.en).presetToast);
+};
+
+el('copySummary').onclick = () => copyText(buildSummaryText());
+
+el('shareLink').onclick = async () => {
+  const t = messages[currentLang()] || messages.en;
+  const text = buildSummaryText();
+  const shareUrl = location.protocol !== 'file:' ? buildShareUrl() : undefined;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.appTitle, text, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  await copyText(text);
+};
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  const hadData = isInputDirty();
+  lastUndoSnapshot = hadData ? prev : null;
+  updateState({ ...DEFAULT_STATE });
+  const t = messages[currentLang()] || messages.en;
+  if (lastUndoSnapshot) {
+    const restore = lastUndoSnapshot;
+    showToast(t.resetToast, 4000, () => {
+      updateState(restore);
+    });
+  } else {
+    showToast(t.resetToast);
+  }
+};
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:kr-brokerage-fee:v002:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:kr-brokerage-fee:v002:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+document.addEventListener('keydown', e => {
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !dialog.open) {
+      e.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+state = loadState();
+syncControlsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'kr-brokerage-fee-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
