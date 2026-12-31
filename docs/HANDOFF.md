@@ -48,3 +48,24 @@ node C:\projects\webApp\webapp-kit\tools\catalog.mjs --refresh
 - **公關佇列**：已透過 `publish-app.mjs kr-brokerage-fee --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+- 2026-12-29 v003 本機候選修正 KR-BROKERAGE-FEE-P1-001 負押金被當成零仍判報價超額 / KR-BROKERAGE-FEE-P3-001 說明缺少作品目錄入口。原例、恢復、離線與工具檢查見 T3 wave2 回條。未提交、未發布，待獨立複驗。
+
+- T3 phase9 v003，本機靜態修正 css-grid-unbounded-single-col、css-top-gap-double-safe-area、header-language-select。網頁與離線測試見 phase9/T3/kr-brokerage-fee.json。LAW_META 與複核提示待查證，未找到原有 reviewDue，未推定日期或更動公式。未提交或發布，待獨立複驗。
+
+## A 軌 `calculator-kit` 同位取代紀錄（2027-01-01，v003）
+- **架構與來源**：保留既有 repo、Pages 網址、PWA 識別、`ko`/`en` 雙語、`KR` 徽章、`Beta` 標記與所有未提交之 v003 修正（`#moreApps`、`#language` 收進「？」、CSS 安全區與網格修正），並由 `tools/calculator-kit/descriptor.json`＋`tools/oracles/index.json` 編譯產出 16 個自包含檔案（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）。
+- **單一引擎接線**：`fee-calc.js` 改為 `calculator-kit` 薄轉接層（零公式雙寫），導出 `LAW_META`（嚴格鏡像 `descriptor.json`，保留 `reviewDue: '2027-01-01'` 不順延）、`STORAGE_KEYS`、`checkReviewDueStatus`、`parseManToWonString`（精確 `digits: 4` BigInt 萬원→韓元換算）、`isValidStateV2`／`transformV1ToV2`／`projectV2ToV1` 與全部既有 API；`sw.js` 已納入 `./calc-kit.js` 與 `./calc-descriptor.js`；`offline.html` 已透過 `node tools/prepare-preview.mjs` 重建。
+- **Parity Matrix 摘要（零功能閹割）**：
+  - `preserved`：住宅買賣／租賃各 6 級距與限額、월세 `×100`/`×70`/零月租、주거용 오피스텔 ≤85㎡（0.5%/0.4%）、非住宅 0.9%、一般／簡易營業稅、報價超收 검산、萬元 4 位小數與億萬單位提示、URL `#hash` 分享、摘要複製、Reset+Undo Toast、`ko`/`en` 切換、`#moreApps`、`#versions`、GoatCounter 隔離、單檔離線。
+  - `improved`：引擎級嚴格輸入驗證（`KR-BROKERAGE-FEE-P1-001` 負數／空值／科學記號／過長小數全面撤回結果並停用複製／分享，移除舊 DOM capture hack）、首屏預設範例 `Sale 8.5 eok`（`₩3,740,000`）、手機版新增頂端非固定 `.mobile-result-bar`（`390×844` 首屏即見上限金額、3 顆快速範例單排、44×44px 熱區全達標）、補齊 `LAW_META` 與非阻斷式 `reviewDue` 提示條、`localStorage` `kr-brokerage-fee.state` → `kr-brokerage-fee.state.v2` 無損遷移與 v1 鏡像回退。
+  - `documented`：保留 `TRUNC`（原 `Math.floor` 1 원 미만 절사），確保絕不超收 1 韓元；`LAW-SPEC.md` 5 筆基準案例皆為整數，`TRUNC`/`FLOOR`/`HALF_UP` 完全一致。
+- **2027-01-01 法規跨年確認**：查核確認國土交通部令 제1611호（2026-08-28 施行）並未更改《공인중개사법 시행규칙》별표 1 費率；本輪不變更 `docs/LAW-SPEC.md` 亦不自動順延 `reviewDue`（維持 `2027-01-01` 並以非阻斷式琥珀條提示覆核，開放正常試算）。
+- **驗收證據**：
+  - `check-law-spec.mjs kr-brokerage-fee --require-r0-verified`：PASS（`R0-VERIFIED`，2 筆來源、5 筆抽驗、2 筆雙核紀錄）。
+  - 三方影子對拍（`origin/main:fee-calc.js` × 新版 `calculator-kit` 引擎 × 24 筆獨立 Oracle＋1 筆負數缺陷例，共 1,525 組）：PASS（`matched=1524`, `oracleVerifiedCount=25`, `invariantCheckedCount=1525`, `regressions=0`, `bothWrong=0`, `unresolved=0`, `legacyBugsFixed=["KR-BROKERAGE-FEE-P1-001-NEG-DEPOSIT"]`）。
+  - 雙向回退演練（v1→v2→編輯→回退 v1→編輯→再升 v2）與毀損 v2 保留測試：PASS。
+  - `node --test tools/verify.mjs`：26/26 PASS。
+  - `node tools/verify-calc-app.mjs kr-brokerage-fee --require-law-spec --smoke`：PASS（`oracleCount=24`, `r230Checks=8`, `stability-lint --strict: 0 error / 0 warn`, `stability-smoke: 8/8 gates`）。
+  - Chrome 實測與截圖評審 2.1（`1280×800` 桌機、`390×844` 手機、`file:// offline.html`）：**93 / 100（0 P0 / 0 P1 / 2 P2 微瑕：`390px` 下 `Officetel ≤85㎡` 斷在 `85` 與 `㎡`、手機首屏底部露出重複結果卡標題）**，`desk scrollW/H=1280×800`、`mob scrollW=390`、`hdrH=47px`、`smallBtns=[]`、0 console/pageerror。
+  - **後續建議（不阻塞本次）**：待下次 R0 年度覆核時正式檢視是否將 `docs/LAW-SPEC.md` `reviewDue` 展延；若需消除 `390px` 微瑕可微調 `Officetel ≤85㎡` 標籤不換行。

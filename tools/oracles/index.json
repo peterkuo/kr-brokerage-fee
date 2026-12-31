@@ -1,0 +1,1048 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "kr-brokerage-fee",
+  "cases": [
+    {
+      "id": "KR-LAW-01-SALE-500M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "500000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "500000000",
+        "bracketId": "house_sale_3",
+        "ratePerMille": "4",
+        "capApplied": false,
+        "maxFeeWon": "2000000",
+        "vatWon": "0",
+        "maxTotalWon": "2000000"
+      },
+      "derivation": [
+        "House sale 500M falls in 200M <= x < 900M -> rate 0.4% (4/1000), no cap",
+        "maxFee = trunc(500,000,000 * 4 / 1000) = 2,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LAW-02-SALE-1000M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "1000000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "1000000000",
+        "bracketId": "house_sale_4",
+        "ratePerMille": "5",
+        "capApplied": false,
+        "maxFeeWon": "5000000",
+        "vatWon": "0",
+        "maxTotalWon": "5000000"
+      },
+      "derivation": [
+        "House sale 1.0B falls in 900M <= x < 1.2B -> rate 0.5% (5/1000), no cap",
+        "maxFee = trunc(1,000,000,000 * 5 / 1000) = 5,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LAW-03-SALE-180M-CAP",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "docs/LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "180000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "180000000",
+        "bracketId": "house_sale_2",
+        "ratePerMille": "5",
+        "rawFeeWon": "900000",
+        "limitWon": "800000",
+        "capApplied": true,
+        "maxFeeWon": "800000",
+        "vatWon": "80000",
+        "maxTotalWon": "880000"
+      },
+      "derivation": [
+        "House sale 180M falls in 50M <= x < 200M -> rate 0.5% = 900,000 KRW",
+        "Statutory cap 800,000 KRW applied -> maxFee = 800,000",
+        "General taxpayer VAT 10% = 80,000 -> total 880,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LAW-04-JEONSE-300M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "300000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "300000000",
+        "bracketId": "house_lease_3",
+        "ratePerMille": "3",
+        "capApplied": false,
+        "maxFeeWon": "900000",
+        "vatWon": "90000",
+        "maxTotalWon": "990000"
+      },
+      "derivation": [
+        "House lease 300M falls in 100M <= x < 600M -> rate 0.3% = 900,000 KRW",
+        "VAT 10% = 90,000 -> total 990,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LAW-05-WOLSE-UNDER50M-X70",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "docs/LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "wolse",
+        "depositOrPriceKrw": "10000000",
+        "monthlyRentKrw": "300000",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "31000000",
+        "wolseRule": "under50m_x70",
+        "wolseMultiplier": "70",
+        "bracketId": "house_lease_1",
+        "ratePerMille": "5",
+        "capApplied": false,
+        "maxFeeWon": "155000",
+        "vatWon": "0",
+        "maxTotalWon": "155000"
+      },
+      "derivation": [
+        "Raw conversion: 10,000,000 + 300,000 * 100 = 40,000,000 < 50,000,000",
+        "Recalculated x70: 10,000,000 + 300,000 * 70 = 31,000,000 KRW",
+        "Lease < 50M: 0.5% = 155,000 KRW (under 200,000 cap)"
+      ]
+    },
+    {
+      "id": "KR-SALE-45M-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "45000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_sale_1",
+        "ratePerMille": "6",
+        "rawFeeWon": "270000",
+        "limitWon": "250000",
+        "capApplied": true,
+        "maxFeeWon": "250000",
+        "vatWon": "25000",
+        "maxTotalWon": "275000"
+      },
+      "derivation": [
+        "45,000,000 * 0.6% = 270,000 KRW > statutory cap 250,000 KRW",
+        "VAT 10% of 250,000 = 25,000 -> total 275,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-SALE-850M-DEFAULT-SAMPLE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "850000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_sale_3",
+        "ratePerMille": "4",
+        "maxFeeWon": "3400000",
+        "vatWon": "340000",
+        "maxTotalWon": "3740000"
+      },
+      "derivation": [
+        "850,000,000 * 0.4% = 3,400,000 KRW",
+        "VAT 10% = 340,000 -> total 3,740,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-SALE-1200M-BRACKET",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "1200000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_sale_5",
+        "ratePerMille": "6",
+        "maxFeeWon": "7200000",
+        "vatWon": "720000",
+        "maxTotalWon": "7920000"
+      },
+      "derivation": [
+        "1.2B hits inclusive lower bound of 1.2B <= x < 1.5B -> 0.6%",
+        "1,200,000,000 * 6 / 1000 = 7,200,000; +10% VAT = 7,920,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-SALE-1500M-BRACKET",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "1500000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_sale_6",
+        "ratePerMille": "7",
+        "maxFeeWon": "10500000",
+        "vatWon": "1050000",
+        "maxTotalWon": "11550000"
+      },
+      "derivation": [
+        "1.5B hits >= 1.5B -> 0.7%",
+        "1,500,000,000 * 7 / 1000 = 10,500,000; +10% VAT = 11,550,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LEASE-45M-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "45000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_lease_1",
+        "ratePerMille": "5",
+        "rawFeeWon": "225000",
+        "limitWon": "200000",
+        "capApplied": true,
+        "maxFeeWon": "200000",
+        "vatWon": "20000",
+        "maxTotalWon": "220000"
+      },
+      "derivation": [
+        "45,000,000 * 0.5% = 225,000 KRW > statutory cap 200,000 KRW",
+        "VAT 10% = 20,000 -> total 220,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LEASE-90M-CAP",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "90000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_lease_2",
+        "ratePerMille": "4",
+        "rawFeeWon": "360000",
+        "limitWon": "300000",
+        "capApplied": true,
+        "maxFeeWon": "300000",
+        "vatWon": "30000",
+        "maxTotalWon": "330000"
+      },
+      "derivation": [
+        "90,000,000 * 0.4% = 360,000 KRW > statutory cap 300,000 KRW",
+        "VAT 10% = 30,000 -> total 330,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LEASE-600M-BRACKET",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "600000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_lease_4",
+        "ratePerMille": "4",
+        "maxFeeWon": "2400000",
+        "vatWon": "240000",
+        "maxTotalWon": "2640000"
+      },
+      "derivation": [
+        "600M hits 600M <= x < 1.2B -> 0.4%",
+        "600,000,000 * 4 / 1000 = 2,400,000; +10% VAT = 2,640,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LEASE-1200M-BRACKET",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "1200000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_lease_5",
+        "ratePerMille": "5",
+        "maxFeeWon": "6000000",
+        "vatWon": "0",
+        "maxTotalWon": "6000000"
+      },
+      "derivation": [
+        "1.2B hits 1.2B <= x < 1.5B -> 0.5%",
+        "1,200,000,000 * 5 / 1000 = 6,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-LEASE-1500M-BRACKET",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "1500000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "house_lease_6",
+        "ratePerMille": "6",
+        "maxFeeWon": "9000000",
+        "vatWon": "0",
+        "maxTotalWon": "9000000"
+      },
+      "derivation": [
+        "1.5B hits >= 1.5B -> 0.6%",
+        "1,500,000,000 * 6 / 1000 = 9,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-WOLSE-50M-X100-BOUNDARY",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "wolse",
+        "depositOrPriceKrw": "10000000",
+        "monthlyRentKrw": "400000",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "50000000",
+        "wolseRule": "standard_x100",
+        "wolseMultiplier": "100",
+        "bracketId": "house_lease_2",
+        "ratePerMille": "4",
+        "capApplied": false,
+        "maxFeeWon": "200000",
+        "vatWon": "0",
+        "maxTotalWon": "200000"
+      },
+      "derivation": [
+        "10M + 400k * 100 = 50M (NOT < 50M) -> standard x100 rule",
+        "50M hits 50M <= x < 100M -> 0.4% = 200,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-WOLSE-10M-350K-SAMPLE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "wolse",
+        "depositOrPriceKrw": "10000000",
+        "monthlyRentKrw": "350000",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "34500000",
+        "wolseRule": "under50m_x70",
+        "wolseMultiplier": "70",
+        "bracketId": "house_lease_1",
+        "ratePerMille": "5",
+        "maxFeeWon": "172500",
+        "vatWon": "17250",
+        "maxTotalWon": "189750"
+      },
+      "derivation": [
+        "10M + 350k * 100 = 45M < 50M -> recalc 10M + 350k * 70 = 34.5M",
+        "34.5M * 0.5% = 172,500; VAT 10% = 17,250 -> total 189,750 KRW"
+      ]
+    },
+    {
+      "id": "KR-WOLSE-ZERO-RENT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "wolse",
+        "depositOrPriceKrw": "10000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "10000000",
+        "wolseRule": "zero_rent",
+        "wolseMultiplier": "100",
+        "bracketId": "house_lease_1",
+        "maxFeeWon": "50000",
+        "vatWon": "5000",
+        "maxTotalWon": "55000"
+      },
+      "derivation": [
+        "Zero monthly rent uses deposit alone (10,000,000 KRW)",
+        "10,000,000 * 0.5% = 50,000; VAT 10% = 5,000 -> 55,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-OFFICETEL-SALE-400M",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "officetel",
+        "dealType": "sale",
+        "depositOrPriceKrw": "400000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "simplified",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "officetel_sale",
+        "ratePerMille": "5",
+        "capApplied": false,
+        "maxFeeWon": "2000000",
+        "vatWon": "0",
+        "maxTotalWon": "2000000"
+      },
+      "derivation": [
+        "Residential officetel <= 85m2 sale rate = 0.5%",
+        "400,000,000 * 5 / 1000 = 2,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-OFFICETEL-LEASE-200M",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "officetel",
+        "dealType": "jeonse",
+        "depositOrPriceKrw": "200000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "bracketId": "officetel_lease",
+        "ratePerMille": "4",
+        "maxFeeWon": "800000",
+        "vatWon": "80000",
+        "maxTotalWon": "880000"
+      },
+      "derivation": [
+        "Residential officetel <= 85m2 lease rate = 0.4%",
+        "200,000,000 * 4 / 1000 = 800,000; VAT 10% = 80,000 -> 880,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-OTHER-COMMERCIAL-OVERQUOTE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyType": "other",
+        "dealType": "sale",
+        "depositOrPriceKrw": "500000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "5200000"
+      },
+      "expected": {
+        "bracketId": "other_all",
+        "ratePerMille": "9",
+        "maxFeeWon": "4500000",
+        "vatWon": "450000",
+        "maxTotalWon": "4950000",
+        "quoteStatus": "over",
+        "quoteDiffWon": "250000"
+      },
+      "derivation": [
+        "Non-residential commercial/land rate = 0.9%",
+        "500,000,000 * 9 / 1000 = 4,500,000; +10% VAT = 4,950,000 KRW",
+        "Quote 5,200,000 - 4,950,000 = +250,000 (over)"
+      ]
+    },
+    {
+      "id": "KR-QUOTE-EXACT-MATCH",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "850000000",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "3740000"
+      },
+      "expected": {
+        "maxTotalWon": "3740000",
+        "quoteStatus": "ok",
+        "quoteDiffWon": "0"
+      },
+      "derivation": [
+        "Quote 3,740,000 equals ceiling 3,740,000 -> ok with diff 0"
+      ]
+    },
+    {
+      "id": "KR-TRUNC-WON-SUBUNIT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19",
+        "S2:Seoul-Land"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "1000001",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "maxFeeWon": "6000",
+        "vatWon": "600",
+        "maxTotalWon": "6600"
+      },
+      "derivation": [
+        "1,000,001 * 6 / 1000 = 6,000.006 -> truncated to 6,000 KRW so fee never exceeds statutory cap",
+        "VAT = trunc(6,000 / 10) = 600 -> total 6,600 KRW"
+      ]
+    },
+    {
+      "id": "KR-ZERO-DEPOSIT-NO-QUOTE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "house",
+        "dealType": "sale",
+        "depositOrPriceKrw": "0",
+        "monthlyRentKrw": "0",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "0",
+        "maxFeeWon": "0",
+        "vatWon": "0",
+        "maxTotalWon": "0",
+        "quoteStatus": "none"
+      },
+      "derivation": [
+        "Zero transaction amount yields 0 KRW fee and 0 KRW VAT"
+      ]
+    },
+    {
+      "id": "KR-OFFICETEL-WOLSE-X70",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-annex1-2021-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOLIT-Annex1-2021-10-19"
+      ],
+      "input": {
+        "propertyType": "officetel",
+        "dealType": "wolse",
+        "depositOrPriceKrw": "5000000",
+        "monthlyRentKrw": "400000",
+        "vatMode": "general",
+        "quoteKrw": "0"
+      },
+      "expected": {
+        "baseWon": "33000000",
+        "wolseRule": "under50m_x70",
+        "wolseMultiplier": "70",
+        "bracketId": "officetel_lease",
+        "ratePerMille": "4",
+        "maxFeeWon": "132000",
+        "vatWon": "13200",
+        "maxTotalWon": "145200"
+      },
+      "derivation": [
+        "5M + 400k * 100 = 45M < 50M -> x70 conversion: 5M + 400k * 70 = 33M",
+        "Officetel lease 0.4% of 33M = 132,000; +10% VAT = 13,200 -> 145,200 KRW"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "KR-BROKERAGE-AMOUNT-001: Whole non-negative KRW up to 1,000,000,000,000 with full-width digits & commas",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000000",
+      "grouped": [
+        "500,000,000",
+        500000000
+      ],
+      "extra": [
+        [
+          "123.45",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "８５０００００００",
+          850000000
+        ],
+        [
+          "-1000000",
+          null
+        ],
+        [
+          "1000000000001",
+          null
+        ],
+        [
+          "9007199254740992",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "depositField": {
+        "basis": "KR-BROKERAGE-FEE-P1-001: Reject empty/negative/invalid deposit instead of defaulting to 0 and flagging overcharge",
+        "field": "depositOrPriceKrw",
+        "outputId": "maxTotalWon",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "500000000",
+          2200000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1000000",
+            null
+          ],
+          [
+            "100.5",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "1000000000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "500,000,000",
+            2200000
+          ]
+        ]
+      },
+      "rentField": {
+        "basis": "KR-BROKERAGE-RENT-001: Reject negative/malformed monthly rent and recover cleanly",
+        "field": "monthlyRentKrw",
+        "outputId": "baseWon",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          {
+            "dealType": "wolse",
+            "depositOrPriceKrw": "10000000",
+            "monthlyRentKrw": "300000"
+          },
+          31000000
+        ],
+        "cases": [
+          [
+            {
+              "dealType": "wolse",
+              "depositOrPriceKrw": "10000000",
+              "monthlyRentKrw": "-100000"
+            },
+            null
+          ],
+          [
+            {
+              "dealType": "wolse",
+              "depositOrPriceKrw": "10000000",
+              "monthlyRentKrw": "100.5"
+            },
+            null
+          ],
+          [
+            {
+              "dealType": "wolse",
+              "depositOrPriceKrw": "10000000",
+              "monthlyRentKrw": "0"
+            },
+            10000000
+          ],
+          [
+            {
+              "dealType": "wolse",
+              "depositOrPriceKrw": "10000000",
+              "monthlyRentKrw": "400000"
+            },
+            50000000
+          ]
+        ]
+      },
+      "quoteField": {
+        "basis": "KR-BROKERAGE-QUOTE-001: Reject negative quote and check exact vs overcharge boundary",
+        "field": "quoteKrw",
+        "outputId": "quoteDiffWon",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          {
+            "depositOrPriceKrw": "850000000",
+            "quoteKrw": "3740000"
+          },
+          0
+        ],
+        "cases": [
+          [
+            {
+              "depositOrPriceKrw": "850000000",
+              "quoteKrw": "-1"
+            },
+            null
+          ],
+          [
+            {
+              "depositOrPriceKrw": "850000000",
+              "quoteKrw": "3740001"
+            },
+            1
+          ],
+          [
+            {
+              "depositOrPriceKrw": "850000000",
+              "quoteKrw": "3739999"
+            },
+            -1
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "sale900mCliffBoundary": {
+        "basis": "KR-SALE-900M-CLIFF: House sale rate jumps from 0.4% to 0.5% at 900,000,000 KRW",
+        "field": "depositOrPriceKrw",
+        "outputId": "maxTotalWon",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyType": "house",
+            "dealType": "sale",
+            "depositOrPriceKrw": "899990000",
+            "vatMode": "general"
+          },
+          3959956
+        ],
+        "at": [
+          {
+            "propertyType": "house",
+            "dealType": "sale",
+            "depositOrPriceKrw": "900000000",
+            "vatMode": "general"
+          },
+          4950000
+        ],
+        "after": [
+          {
+            "propertyType": "house",
+            "dealType": "sale",
+            "depositOrPriceKrw": "900010000",
+            "vatMode": "general"
+          },
+          4950055
+        ]
+      },
+      "wolse50mConversionBoundary": {
+        "basis": "KR-WOLSE-50M-THRESHOLD: Wolse switches from x70 (<50M) to x100 (>=50M)",
+        "field": "monthlyRentKrw",
+        "outputId": "baseWon",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyType": "house",
+            "dealType": "wolse",
+            "depositOrPriceKrw": "10000000",
+            "monthlyRentKrw": "399999"
+          },
+          37999930
+        ],
+        "at": [
+          {
+            "propertyType": "house",
+            "dealType": "wolse",
+            "depositOrPriceKrw": "10000000",
+            "monthlyRentKrw": "400000"
+          },
+          50000000
+        ],
+        "after": [
+          {
+            "propertyType": "house",
+            "dealType": "wolse",
+            "depositOrPriceKrw": "10000000",
+            "monthlyRentKrw": "400001"
+          },
+          50000100
+        ]
+      },
+      "sale50mCapBoundary": {
+        "basis": "KR-SALE-50M-CAP: 250,000 KRW pre-VAT cap engages above 41,666,666 KRW",
+        "field": "depositOrPriceKrw",
+        "outputId": "maxFeeWon",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyType": "house",
+            "dealType": "sale",
+            "depositOrPriceKrw": "41666000",
+            "vatMode": "simplified"
+          },
+          249996
+        ],
+        "at": [
+          {
+            "propertyType": "house",
+            "dealType": "sale",
+            "depositOrPriceKrw": "41667000",
+            "vatMode": "simplified"
+          },
+          250000
+        ],
+        "after": [
+          {
+            "propertyType": "house",
+            "dealType": "sale",
+            "depositOrPriceKrw": "49999999",
+            "vatMode": "simplified"
+          },
+          250000
+        ]
+      },
+      "lease100mBracketBoundary": {
+        "basis": "KR-LEASE-100M-BOUNDARY: Lease rate changes from 0.4% (cap 300k) to 0.3% at 100,000,000 KRW",
+        "field": "depositOrPriceKrw",
+        "outputId": "ratePerMille",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyType": "house",
+            "dealType": "jeonse",
+            "depositOrPriceKrw": "99999999"
+          },
+          4
+        ],
+        "at": [
+          {
+            "propertyType": "house",
+            "dealType": "jeonse",
+            "depositOrPriceKrw": "100000000"
+          },
+          3
+        ],
+        "after": [
+          {
+            "propertyType": "house",
+            "dealType": "jeonse",
+            "depositOrPriceKrw": "100000001"
+          },
+          3
+        ]
+      }
+    }
+  }
+}

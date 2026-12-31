@@ -41,6 +41,7 @@
   border: 0;
 }
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -50,6 +51,7 @@ body {
   align-content: start;
 }
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 58rem);
   min-width: 0;
   display: grid;
@@ -148,6 +150,7 @@ button:active { filter: brightness(0.92); }
 }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -158,6 +161,7 @@ button:active { filter: brightness(0.92); }
 }
 
 .field-group, .input-field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -181,15 +185,16 @@ button:active { filter: brightness(0.92); }
 }
 .seg-btn {
   min-height: 44px;
-  padding: 6px 8px;
+  padding: 6px 6px;
   border-radius: 9px;
   background: transparent;
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
-  overflow-wrap: anywhere;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .seg-btn[aria-pressed="true"] {
   background: var(--surface);
@@ -241,12 +246,13 @@ button:active { filter: brightness(0.92); }
 }
 .chip-btn {
   min-height: 44px;
-  padding: 6px 12px;
-  font-size: 0.84rem;
+  padding: 6px 10px;
+  font-size: 0.82rem;
   font-weight: 500;
   border-radius: 999px;
   background: var(--surface-2);
   border: 1px solid var(--line);
+  white-space: nowrap;
 }
 
 .result-head {
@@ -450,8 +456,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 .toast-undo {
   min-width: 44px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
@@ -467,3 +473,78 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     scroll-behavior: auto !important;
   }
 }
+
+.field-error {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+.input-field:has(.field-error:not([hidden])) .unit-hint {
+  display: none;
+}
+.input-field input[aria-invalid="true"] {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.law-review-banner {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e6d19a;
+  background: #fcf7e8;
+  color: #6b5317;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.mobile-result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid #b9cec2;
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-align: start;
+}
+.mobile-result-meta {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.mobile-result-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mobile-result-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.mobile-result-amount {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.primary-btn:disabled,
+.secondary-btn:disabled,
+.ghost-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (min-width: 760px) {
+  .mobile-result-bar {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+dialog #language { min-height: 44px; max-width: 100%; margin-block: 8px; }

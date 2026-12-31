@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./fee-calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -35,10 +37,18 @@
         <small class="ver-line" dir="ltr"><span id="version"></span><span> · Beta</span><span class="byline"> by TaiOne</span></small>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="Language"></select>
+
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+
+    <button id="mobileJumpResult" type="button" class="mobile-result-bar" aria-controls="resultCard">
+      <span class="mobile-result-meta">
+        <span class="mobile-result-label" data-text="mobileResultLabel">Statutory Ceiling (incl. VAT)</span>
+        <span id="mobileResultHint" class="mobile-result-hint" data-text="mobileJumpHint">Breakdown ↓</span>
+      </span>
+      <span id="mobileResultAmount" class="mobile-result-amount" dir="ltr">₩3,740,000</span>
+    </button>
 
     <div class="workspace">
       <section class="card inputs-card" aria-labelledby="inputSectionTitle">
@@ -65,14 +75,16 @@
         <div class="amount-grid">
           <label class="input-field" for="amountInput">
             <span id="amountLabel" class="field-label" data-text="amountLabelSale">Sale price (10,000 KRW)</span>
-            <input id="amountInput" type="number" inputmode="decimal" min="0" step="any" placeholder="85000">
+            <input id="amountInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="85000">
             <small id="amountHint" class="unit-hint" dir="ltr"></small>
+            <small id="amountError" class="field-error" role="alert" hidden></small>
           </label>
 
           <label id="rentField" class="input-field" for="rentInput" hidden>
             <span class="field-label" data-text="rentLabel">Monthly rent (10,000 KRW)</span>
-            <input id="rentInput" type="number" inputmode="decimal" min="0" step="any" placeholder="60">
+            <input id="rentInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="60">
             <small id="rentHint" class="unit-hint" dir="ltr"></small>
+            <small id="rentError" class="field-error" role="alert" hidden></small>
           </label>
         </div>
 
@@ -86,8 +98,9 @@
 
         <label class="input-field" for="quoteInput">
           <span class="field-label" data-text="quoteLabel">Broker quote to verify (optional, 10,000 KRW)</span>
-          <input id="quoteInput" type="number" inputmode="decimal" min="0" step="any" placeholder="374">
+          <input id="quoteInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="374">
           <small id="quoteHint" class="unit-hint" dir="ltr"></small>
+          <small id="quoteError" class="field-error" role="alert" hidden></small>
         </label>
 
         <div class="preset-row">
@@ -100,7 +113,7 @@
         </div>
       </section>
 
-      <section class="card result-card" aria-live="polite">
+      <section id="resultCard" class="card result-card" aria-live="polite">
         <div class="result-head">
           <span class="field-label" data-text="resultTitle">Statutory Ceiling (VAT incl.)</span>
           <output id="totalCeiling" class="hero-amount" dir="ltr">₩0</output>
@@ -144,6 +157,7 @@
           <button id="resetBtn" type="button" class="ghost-btn" data-text="reset">Reset</button>
         </div>
 
+        <p id="lawReviewBanner" class="law-review-banner" role="status" hidden></p>
         <p id="disclaimerNote" class="disclaimer" data-text="disclaimer"></p>
       </section>
     </div>
@@ -159,6 +173,7 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <div class="guide-section">
       <p data-text="guideIntro"></p>
@@ -201,6 +216,7 @@
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+    <p><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">Web Apps ↗</a></p>
   </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>

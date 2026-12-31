@@ -22,13 +22,18 @@
 
 ## 💡 第二層：給人看的技術真相與決策依據
 
+- `2027-01-01`｜`calculator-kit` 單一引擎與 `lookup.range` 型別坑｜`lookup.range` 回傳 JSON 參數中的字串（如 `"250000"`）而非 `BigInt`，若直接經 `logic.if` 匯出會與 `tier.whole` 的 `BigInt` 混型導致 R230 `deepStrictEqual` 失敗；一律再過一層 `math.add(x, { int: "0" })` 正規化為 `BigInt`。
+- `2027-01-01`｜`reviewDue` 與開放試算解耦｜`descriptor.json` 保留已雙核的 `2021-10-19`～`2026-12-31`（`toExclusive: "2027-01-01"`）區間以滿足 M04 跨年阻擋測試，同時 `fee-calc.js` 傳入 `DEFAULT_EVAL_DATE = '2026-06-01'` 並由 `checkReviewDueStatus()` 依實際首爾日期顯示非阻斷式琥珀提示（`reviewDue: '2027-01-01'` 不順延）。
+- `2027-01-01`｜元單位無條件捨去（`TRUNC`）｜韓國《공인중개사법》禁止超收哪怕 1 韓元（초과수수）；`LAW-SPEC.md` 5 筆基準案例皆為整數，`TRUNC`/`FLOOR`/`HALF_UP` 同值，採 `TRUNC` 與舊引擎 `Math.floor` 完全一致且更安全。
 - `2026-12-26`｜`history.mjs` `fixedHTML` 隔離正則檢查｜封存單檔時會掃描所有 `localStorage.` 呼叫，僅允許 `getItem/setItem/removeItem`；不可在 `app.js` 使用 `localStorage.clear()` 或 `Object.keys(localStorage)`，錯誤逃生按鈕改用 `removeItem` 搭配記憶體重設更安全。
 - `2026-12-26`｜`verify.mjs` 禁止 `offline.html` 出現 `location.reload`｜離線單檔錯誤恢復應重設狀態並重新渲染 UI，不可呼叫 `location.reload()`。
 
 ## ⭐ 第三層：核心決策與踩坑解法
 
 ### 關鍵決策
-- `2026-12-26`｜整數千分率（`ratePerMille`）計算｜直接以 `(baseWon * ratePerMille) / 1000` 取代浮點小數相乘，避免 `850000000 * 0.004` 浮點誤差。
+- `2027-01-01`｜換代為 `calculator-kit` 單一引擎（`v003`）｜`fee-calc.js` 改用 `calc-kit.js`＋`calc-descriptor.js` 編譯驅動，`parseManToWonString` 直接呼叫 `CK.parseStrictInputNumber(..., { digits: 4 })` 以 BigInt 精確轉換萬원→韓元；保留 `kr-brokerage-fee.state`（v1 鏡像回退）並新增 `kr-brokerage-fee.state.v2` 無損遷移。
+- `2027-01-01`｜首屏預設範例 `Sale 8.5 eok` 與手機頂端結果條｜回應 `docs/REVIEW.md`（86→93 分），首訪預設載入 `85000` 萬원顯示 `₩3,740,000`，按 Reset 則清空回 `—` 並提供 Undo Toast；`type="text" inputmode="decimal"` 允許直接貼上千分位逗號與全形數字並完整顯示無效輸入。
+- `2026-12-26`｜整數千分率（`ratePerMille`）計算｜以 `tier.whole`（`rateDenominator: 1000`, `TRUNC`）與 `math.mulDivRound` 取代浮點小數相乘，避免 `850000000 * 0.004` 浮點誤差。
 - `2026-12-26`｜輸入單位採用「만원」並支援小數｜符合韓國房仲報價習慣（如 `85000` = `8억 5,000만원`，報價 `137.5` = `137만 5,000원`），輸入框下方即時顯示完整韓元／億萬單位防誤讀。
 
 ### 🚫 故意不做／已否決方案

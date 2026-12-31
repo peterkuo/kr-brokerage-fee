@@ -10,7 +10,19 @@ import { validateDirectoryNames } from './directory-names.mjs';
 
 const require = createRequire(import.meta.url);
 const { messages, detectLanguage } = require('../locales.js');
-const { calculateBrokerageFee, formatKoreanUnits } = require('../fee-calc.js');
+const {
+  LAW_META,
+  STORAGE_KEYS,
+  checkReviewDueStatus,
+  parseManToWonString,
+  calculateBrokerageFee,
+  isValidStateV2,
+  transformV1ToV2,
+  projectV2ToV1,
+  formatKoreanUnits
+} = require('../fee-calc.js');
+const descriptor = JSON.parse(readFileSync('tools/calculator-kit/descriptor.json', 'utf8'));
+const oracleDoc = JSON.parse(readFileSync('tools/oracles/index.json', 'utf8'));
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
 test('statutory housing sale brokerage fee brackets and caps', () => {
@@ -126,7 +138,8 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  assert.equal(html.split("<a id=\"moreApps\" href=\"https://peterkuo.github.io/webApps/\" target=\"_blank\" rel=\"noopener noreferrer\">Web Apps ↗</a>").length, 2);
+  const stripped = html.replace("<a id=\"moreApps\" href=\"https://peterkuo.github.io/webApps/\" target=\"_blank\" rel=\"noopener noreferrer\">Web Apps ↗</a>", '').replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=kr-brokerage-fee&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
@@ -430,5 +443,153 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
+  }
+});
+
+test('LAW_META mirrors descriptor.json and exposes reviewDue check without auto-extending date', () => {
+  for (const key of ['region', 'taxYear', 'effectiveFrom', 'effectiveTo', 'reviewDue', 'authority', 'officialUrl', 'timeZone']) {
+    assert.equal(LAW_META[key], descriptor.LAW_META[key], `LAW_META.${key} drift`);
+  }
+  assert.equal(LAW_META.reviewDue, '2027-01-01');
+  assert.equal(checkReviewDueStatus(new Date('2026-12-31T12:00:00Z')).isOnOrAfterReviewDue, false);
+  assert.equal(checkReviewDueStatus(new Date('2027-01-01T00:00:00+09:00')).isOnOrAfterReviewDue, true);
+  assert.equal(checkReviewDueStatus(new Date('2027-01-02T00:00:00+09:00')).due, true);
+});
+
+test('KR-BROKERAGE-FEE-P1-001: invalid/negative/empty/excess-precision inputs retract results', () => {
+  for (const badAmt of ['', '   ', '-100', -1, '12x3', '1e5', '1,23', '12.34567', '100000001']) {
+    const r = calculateBrokerageFee({ propertyType: 'house', dealType: 'sale', amountMan: badAmt, quoteMan: '50' });
+    assert.equal(r.ok, false, `Expected rejection for amountMan=${JSON.stringify(badAmt)}`);
+    assert.equal(r.errorField, 'amountMan');
+    assert.equal(r.maxTotalWon, null);
+    assert.equal(r.quoteStatus, 'none');
+  }
+  for (const badRent of ['-10', 'abc', '1.23456']) {
+    const r = calculateBrokerageFee({ propertyType: 'house', dealType: 'wolse', amountMan: '1000', monthlyRentMan: badRent });
+    assert.equal(r.ok, false, `Expected rejection for monthlyRentMan=${JSON.stringify(badRent)}`);
+    assert.equal(r.errorField, 'monthlyRentMan');
+    assert.equal(r.maxTotalWon, null);
+  }
+  for (const badQuote of ['-1', '12x', '0.12345']) {
+    const r = calculateBrokerageFee({ propertyType: 'house', dealType: 'sale', amountMan: '85000', quoteMan: badQuote });
+    assert.equal(r.ok, false, `Expected rejection for quoteMan=${JSON.stringify(badQuote)}`);
+    assert.equal(r.errorField, 'quoteMan');
+    assert.equal(r.maxTotalWon, null);
+  }
+  // Exact 4-decimal manwon = 1 KRW precision (zero float drift)
+  assert.equal(parseManToWonString('137.5').wonString, '1375000');
+  assert.equal(parseManToWonString('85,000').wonString, '850000000');
+  assert.equal(parseManToWonString('８５０００').wonString, '850000000');
+  assert.equal(parseManToWonString('0.0001').wonString, '1');
+});
+
+test('all independent oracle cases match fee-calc adapter and property/metamorphic invariants', () => {
+  for (const oc of oracleDoc.cases) {
+    const r = calculateBrokerageFee({
+      propertyType: oc.input.propertyType,
+      dealType: oc.input.dealType,
+      amountMan: String(Number(oc.input.depositOrPriceKrw) / 10000),
+      monthlyRentMan: String(Number(oc.input.monthlyRentKrw) / 10000),
+      vatMode: oc.input.vatMode,
+      quoteMan: oc.input.quoteKrw === '0' ? '' : String(Number(oc.input.quoteKrw) / 10000)
+    });
+    assert.equal(r.ok, true, oc.id);
+    for (const [k, exp] of Object.entries(oc.expected)) {
+      const got = r[k];
+      assert.equal(typeof got === 'boolean' ? got : String(got), typeof exp === 'boolean' ? exp : String(exp), `${oc.id}.${k}`);
+    }
+    // Conservation invariants
+    assert.equal(r.maxTotalWon, r.maxFeeWon + r.vatWon);
+    assert.ok(r.maxFeeWon <= r.rawFeeWon);
+    if (r.capApplied) assert.equal(r.maxFeeWon, r.limitWon);
+    if (r.vatMode === 'simplified') assert.equal(r.vatWon, 0);
+  }
+
+  // Metamorphic invariants: grouped/full-width formatting, VAT independence from pre-VAT fee, stale rent ignored in jeonse
+  const base = calculateBrokerageFee({ propertyType: 'house', dealType: 'sale', amountMan: '85000', vatMode: 'general' });
+  const grouped = calculateBrokerageFee({ propertyType: 'house', dealType: 'sale', amountMan: '85,000', vatMode: 'general' });
+  const fullwidth = calculateBrokerageFee({ propertyType: 'house', dealType: 'sale', amountMan: '８５０００', vatMode: 'general' });
+  const simp = calculateBrokerageFee({ propertyType: 'house', dealType: 'sale', amountMan: '85000', vatMode: 'simplified' });
+  assert.equal(grouped.maxTotalWon, base.maxTotalWon);
+  assert.equal(fullwidth.maxTotalWon, base.maxTotalWon);
+  assert.equal(simp.maxFeeWon, base.maxFeeWon);
+  assert.equal(simp.vatWon, 0);
+
+  const jeonseClean = calculateBrokerageFee({ propertyType: 'house', dealType: 'jeonse', amountMan: '30000', monthlyRentMan: '' });
+  const jeonseStaleRent = calculateBrokerageFee({ propertyType: 'house', dealType: 'jeonse', amountMan: '30000', monthlyRentMan: '999' });
+  assert.deepEqual(jeonseStaleRent, jeonseClean);
+});
+
+test('non-destructive storage migration v1 -> v2 and lossless bidirectional rollback drill', () => {
+  assert.equal(STORAGE_KEYS.legacyState, 'kr-brokerage-fee.state');
+  assert.equal(STORAGE_KEYS.stateV2, 'kr-brokerage-fee.state.v2');
+
+  const v1Initial = {
+    schemaVersion: 1,
+    propertyType: 'house',
+    dealType: 'wolse',
+    amountMan: '1000',
+    monthlyRentMan: '35',
+    vatMode: 'general',
+    quoteMan: '20'
+  };
+  const v2 = transformV1ToV2(v1Initial);
+  assert.equal(isValidStateV2(v2), true);
+  assert.equal(v2.schemaVersion, 2);
+
+  // Simulate user editing in v2, rolling back losslessly to v1, editing in v1, and re-upgrading to v2
+  const editedV2 = { ...v2, amountMan: '2000', quoteMan: '25.5' };
+  const proj = projectV2ToV1(editedV2);
+  assert.equal(proj.lossless, true);
+  assert.deepEqual(proj.v1State, { ...v1Initial, amountMan: '2000', quoteMan: '25.5' });
+
+  const postRollbackV1 = { ...proj.v1State, dealType: 'jeonse', amountMan: '30000', monthlyRentMan: '' };
+  const reupgraded = transformV1ToV2(postRollbackV1);
+  assert.equal(isValidStateV2(reupgraded), true);
+  assert.equal(reupgraded.dealType, 'jeonse');
+  assert.equal(reupgraded.amountMan, '30000');
+
+  // Corrupt / future schema v2 values must be rejected by isValidStateV2
+  assert.equal(isValidStateV2({ ...v2, schemaVersion: 99 }), false);
+  assert.equal(isValidStateV2({ ...v2, propertyType: 'unknown' }), false);
+  assert.equal(isValidStateV2(null), false);
+});
+
+test('1,500-case deterministic invariant sweep across all brackets, wolse x70/x100, VAT, and quote states', () => {
+  let seed = 20270101;
+  const next = () => {
+    seed = (seed + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  const props = ['house', 'officetel', 'other'];
+  const deals = ['sale', 'jeonse', 'wolse'];
+  const vats = ['general', 'simplified'];
+  const boundaryAmounts = [0, 4166.6, 4166.7, 4999.9999, 5000, 7500, 9999.9999, 10000, 16000, 19999.9999, 20000, 59999.9999, 60000, 89999.9999, 90000, 119999.9999, 120000, 149999.9999, 150000, 500000];
+
+  for (let i = 0; i < 1500; i++) {
+    const propertyType = props[next() % props.length];
+    const dealType = deals[next() % deals.length];
+    const vatMode = vats[next() % vats.length];
+    const amountMan = i < boundaryAmounts.length * 6
+      ? String(boundaryAmounts[i % boundaryAmounts.length])
+      : String((next() % 250000) + ((next() % 10) / 10));
+    const monthlyRentMan = dealType === 'wolse'
+      ? String(i % 5 === 0 ? 0 : (next() % 500) + ((next() % 10) / 10))
+      : '';
+    const quoteMan = i % 3 === 0 ? '' : String(((next() % 1500) + 1) / 2);
+
+    const r = calculateBrokerageFee({ propertyType, dealType, amountMan, monthlyRentMan, vatMode, quoteMan });
+    assert.equal(r.ok, true, `case #${i} failed`);
+    assert.equal(r.maxTotalWon, r.maxFeeWon + r.vatWon, `total conservation #${i}`);
+    assert.ok(r.maxFeeWon <= r.rawFeeWon, `cap never inflates #${i}`);
+    assert.equal(r.vatWon, vatMode === 'general' ? Math.floor(r.maxFeeWon / 10) : 0, `VAT check #${i}`);
+    if (r.quoteWon === null) assert.equal(r.quoteStatus, 'none');
+    else assert.equal(r.quoteStatus, r.quoteWon > r.maxTotalWon ? 'over' : 'ok');
+    if (dealType === 'wolse' && r.monthlyRentWon > 0) {
+      const raw = r.amountWon + r.monthlyRentWon * 100;
+      assert.equal(r.wolseRule, raw < 50_000_000 ? 'under50m_x70' : 'standard_x100');
+    }
   }
 });

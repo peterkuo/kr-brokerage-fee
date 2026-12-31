@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "KR-BROKERAGE-AMOUNT-001: Whole non-negative KRW up to 1,000,000,000,000 with full-width digits & commas",
+      "regional": true
+    },
+    "depositField": {
+      "kind": "field",
+      "basis": "KR-BROKERAGE-FEE-P1-001: Reject empty/negative/invalid deposit instead of defaulting to 0 and flagging overcharge",
+      "regional": true
+    },
+    "rentField": {
+      "kind": "field",
+      "basis": "KR-BROKERAGE-RENT-001: Reject negative/malformed monthly rent and recover cleanly",
+      "regional": true
+    },
+    "quoteField": {
+      "kind": "field",
+      "basis": "KR-BROKERAGE-QUOTE-001: Reject negative quote and check exact vs overcharge boundary",
+      "regional": true
+    },
+    "sale900mCliffBoundary": {
+      "kind": "boundary",
+      "basis": "KR-SALE-900M-CLIFF: House sale rate jumps from 0.4% to 0.5% at 900,000,000 KRW",
+      "regional": true
+    },
+    "wolse50mConversionBoundary": {
+      "kind": "boundary",
+      "basis": "KR-WOLSE-50M-THRESHOLD: Wolse switches from x70 (<50M) to x100 (>=50M)",
+      "regional": true
+    },
+    "sale50mCapBoundary": {
+      "kind": "boundary",
+      "basis": "KR-SALE-50M-CAP: 250,000 KRW pre-VAT cap engages above 41,666,666 KRW",
+      "regional": true
+    },
+    "lease100mBracketBoundary": {
+      "kind": "boundary",
+      "basis": "KR-LEASE-100M-BOUNDARY: Lease rate changes from 0.4% (cap 300k) to 0.3% at 100,000,000 KRW",
+      "regional": true
+    }
+  }
+}

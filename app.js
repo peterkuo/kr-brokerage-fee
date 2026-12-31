@@ -1,8 +1,9 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const langStorageKey = 'kr-brokerage-fee.language';
-const stateStorageKey = 'kr-brokerage-fee.state';
+const langStorageKey = STORAGE_KEYS.lang;
+const legacyStateKey = STORAGE_KEYS.legacyState;
+const stateV2Key = STORAGE_KEYS.stateV2;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -24,7 +25,7 @@ function showToast(message, durationMs = 1800, undoAction = null) {
   msgNode.textContent = String(message ?? '');
   toast.append(msgNode);
   if (typeof undoAction === 'function') {
-    const lang = document.documentElement.lang;
+    const lang = currentLang();
     const dict = messages[lang] || messages.en;
     const undoBtn = document.createElement('button');
     undoBtn.type = 'button';
@@ -53,13 +54,6 @@ function reportRuntimeError(err) {
 }
 window.addEventListener('error', e => reportRuntimeError(e.error || e));
 window.addEventListener('unhandledrejection', e => reportRuntimeError(e.reason));
-el('reloadSafe').onclick = () => {
-  try { localStorage.removeItem(stateStorageKey); } catch {}
-  state = { ...DEFAULT_STATE };
-  syncControlsFromState();
-  translate();
-  el('errorFallback').hidden = true;
-};
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
@@ -67,21 +61,43 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
 
-const DEFAULT_STATE = {
-  schemaVersion: 1,
+// First-visit sample shows an immediately meaningful Korean residential sale breakdown (8.5 eok KRW).
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 2,
+  propertyType: 'house',
+  dealType: 'sale',
+  amountMan: '85000',
+  monthlyRentMan: '',
+  vatMode: 'general',
+  quoteMan: ''
+});
+
+const EMPTY_STATE = Object.freeze({
+  schemaVersion: 2,
   propertyType: 'house',
   dealType: 'sale',
   amountMan: '',
   monthlyRentMan: '',
   vatMode: 'general',
   quoteMan: ''
-};
+});
 
 let state = { ...DEFAULT_STATE };
+let userModified = false;
 let lastUndoSnapshot = null;
 
+el('reloadSafe').onclick = () => {
+  try { localStorage.removeItem(stateV2Key); } catch {}
+  try { localStorage.removeItem(legacyStateKey); } catch {}
+  userModified = false;
+  state = { ...DEFAULT_STATE };
+  syncControlsFromState();
+  translate();
+  el('errorFallback').hidden = true;
+};
+
 function isInputDirty() {
-  return Boolean(
+  return userModified && Boolean(
     String(state.amountMan || '').trim() ||
     String(state.monthlyRentMan || '').trim() ||
     String(state.quoteMan || '').trim()
@@ -90,21 +106,7 @@ function isInputDirty() {
 
 function sanitizeState(raw) {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_STATE };
-  return {
-    schemaVersion: 1,
-    propertyType: ['house', 'officetel', 'other'].includes(raw.propertyType) ? raw.propertyType : 'house',
-    dealType: ['sale', 'jeonse', 'wolse'].includes(raw.dealType) ? raw.dealType : 'sale',
-    amountMan: typeof raw.amountMan === 'string' || typeof raw.amountMan === 'number'
-      ? String(raw.amountMan).slice(0, 16)
-      : '',
-    monthlyRentMan: typeof raw.monthlyRentMan === 'string' || typeof raw.monthlyRentMan === 'number'
-      ? String(raw.monthlyRentMan).slice(0, 16)
-      : '',
-    vatMode: raw.vatMode === 'simplified' ? 'simplified' : 'general',
-    quoteMan: typeof raw.quoteMan === 'string' || typeof raw.quoteMan === 'number'
-      ? String(raw.quoteMan).slice(0, 16)
-      : ''
-  };
+  return transformV1ToV2(raw);
 }
 
 function loadFromHash() {
@@ -123,18 +125,58 @@ function loadFromHash() {
 
 function loadState() {
   const fromHash = loadFromHash();
-  if (fromHash) return fromHash;
+  if (fromHash) {
+    userModified = true;
+    return fromHash;
+  }
+  let existingV2 = null;
+  try { existingV2 = localStorage.getItem(stateV2Key); } catch {}
+  if (existingV2 !== null) {
+    try {
+      const parsedV2 = JSON.parse(existingV2);
+      if (isValidStateV2(parsedV2)) {
+        userModified = true;
+        return parsedV2;
+      }
+      // Preserve corrupt or future-schema v2 key untouched and show safe default in memory.
+      return { ...DEFAULT_STATE };
+    } catch {
+      return { ...DEFAULT_STATE };
+    }
+  }
   try {
-    const saved = localStorage.getItem(stateStorageKey);
-    if (saved) return sanitizeState(JSON.parse(saved));
+    const savedV1 = localStorage.getItem(legacyStateKey);
+    if (savedV1) {
+      const migrated = transformV1ToV2(JSON.parse(savedV1));
+      if (isValidStateV2(migrated)) {
+        const serialized = JSON.stringify(migrated);
+        try {
+          localStorage.setItem(stateV2Key, serialized);
+          if (localStorage.getItem(stateV2Key) === serialized) {
+            userModified = true;
+            return migrated;
+          }
+        } catch {
+          userModified = true;
+          return migrated;
+        }
+      }
+    }
   } catch {}
   return { ...DEFAULT_STATE };
 }
 
 function saveState() {
+  if (!isValidStateV2(state)) return;
   try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(state));
+    localStorage.setItem(stateV2Key, JSON.stringify(state));
   } catch {}
+  const projected = projectV2ToV1(state);
+  if (projected.lossless && projected.v1State) {
+    try {
+      localStorage.setItem(legacyStateKey, JSON.stringify(projected.v1State));
+    } catch {}
+  }
 }
 
 function currentLang() {
@@ -178,25 +220,113 @@ function syncControlsFromState() {
   el('rentField').hidden = state.dealType !== 'wolse';
 }
 
+function clearFieldErrors() {
+  for (const [inputId, errId] of [
+    ['amountInput', 'amountError'],
+    ['rentInput', 'rentError'],
+    ['quoteInput', 'quoteError']
+  ]) {
+    el(inputId).removeAttribute('aria-invalid');
+    const errNode = el(errId);
+    errNode.hidden = true;
+    errNode.textContent = '';
+  }
+}
+
+function showFieldError(errorField, message) {
+  const map = {
+    amountMan: ['amountInput', 'amountError'],
+    depositOrPriceKrw: ['amountInput', 'amountError'],
+    monthlyRentMan: ['rentInput', 'rentError'],
+    monthlyRentKrw: ['rentInput', 'rentError'],
+    quoteMan: ['quoteInput', 'quoteError'],
+    quoteKrw: ['quoteInput', 'quoteError']
+  };
+  const pair = map[errorField] || map.amountMan;
+  el(pair[0]).setAttribute('aria-invalid', 'true');
+  const errNode = el(pair[1]);
+  errNode.textContent = message;
+  errNode.hidden = false;
+}
+
+function setResultRetracted(retracted, t, lang, isMissingOnly) {
+  el('totalCeiling').textContent = '—';
+  el('mobileResultAmount').textContent = '—';
+  el('totalSub').textContent = t.resultPrompt;
+  el('bdBase').textContent = '—';
+  el('bdRuleRow').hidden = true;
+  el('bdRuleNote').textContent = '';
+  el('bdRate').textContent = '—';
+  el('bdLimit').textContent = '—';
+  el('bdMaxFee').textContent = '—';
+  el('bdVat').textContent = '—';
+  const banner = el('quoteBanner');
+  banner.dataset.state = 'empty';
+  el('quoteBannerText').textContent = isMissingOnly ? t.quoteEmpty : t.resultPrompt;
+  el('copySummary').disabled = retracted;
+  el('shareLink').disabled = retracted;
+  const vatPct = state.vatMode === 'general' ? 10 : 0;
+  el('bdVatLabel').textContent = t.rowVat.replace('{pct}', String(vatPct));
+  el('amountHint').textContent = '';
+  el('rentHint').textContent = '';
+  el('quoteHint').textContent = '';
+  void lang;
+}
+
+function updateReviewBanner(t) {
+  const reviewNode = el('lawReviewBanner');
+  if (!reviewNode) return;
+  const status = checkReviewDueStatus(new Date());
+  if (status.isOnOrAfterReviewDue) {
+    reviewNode.textContent = t.reviewNotice.replace('{due}', status.reviewDue);
+    reviewNode.hidden = false;
+  } else {
+    reviewNode.textContent = '';
+    reviewNode.hidden = true;
+  }
+}
+
 function renderCalculation() {
   const lang = currentLang();
   const t = messages[lang] || messages.en;
+  clearFieldErrors();
+  updateReviewBanner(t);
+
   const res = calculateBrokerageFee(state);
 
+  if (!res.ok) {
+    const isMissingOnly = res.status === 'missing' && res.errorField === 'amountMan';
+    setResultRetracted(true, t, lang, isMissingOnly);
+    if (!isMissingOnly) {
+      const msgKey = (res.errorField === 'monthlyRentMan' || res.errorField === 'monthlyRentKrw')
+        ? 'invalidRent'
+        : (res.errorField === 'quoteMan' || res.errorField === 'quoteKrw')
+          ? 'invalidQuote'
+          : 'invalidAmount';
+      showFieldError(res.errorField, t[msgKey]);
+    }
+    return;
+  }
+
+  el('copySummary').disabled = false;
+  el('shareLink').disabled = false;
+
   // Live unit hints
-  el('amountHint').textContent = state.amountMan !== '' && Number(state.amountMan) > 0
+  el('amountHint').textContent = state.amountMan !== ''
     ? formatKoreanUnits(res.amountWon, lang)
     : '';
-  el('rentHint').textContent = state.dealType === 'wolse' && state.monthlyRentMan !== '' && Number(state.monthlyRentMan) > 0
+  el('rentHint').textContent = state.dealType === 'wolse' && String(state.monthlyRentMan).trim() !== ''
     ? formatKoreanUnits(res.monthlyRentWon, lang)
     : '';
-  el('quoteHint').textContent = state.quoteMan !== '' && Number(state.quoteMan) > 0
+  el('quoteHint').textContent = String(state.quoteMan).trim() !== '' && res.quoteWon !== null
     ? formatKoreanUnits(res.quoteWon, lang)
     : '';
 
   // Main result
   const hasBase = res.baseWon > 0;
-  el('totalCeiling').textContent = formatWon(res.maxTotalWon, lang);
+  const totalFormatted = formatWon(res.maxTotalWon, lang);
+  el('totalCeiling').textContent = totalFormatted;
+  el('mobileResultAmount').textContent = totalFormatted;
   el('totalSub').textContent = hasBase
     ? t.resultSub.replace('{fee}', formatWon(res.maxFeeWon, lang)).replace('{vat}', formatWon(res.vatWon, lang))
     : t.resultPrompt;
@@ -277,7 +407,8 @@ function translate() {
 }
 
 function updateState(patch, persist = true) {
-  state = { ...state, ...patch };
+  state = { ...state, ...patch, schemaVersion: 2 };
+  if (persist) userModified = true;
   syncControlsFromState();
   translate();
   if (persist) saveState();
@@ -287,6 +418,7 @@ function buildSummaryText() {
   const lang = currentLang();
   const t = messages[lang] || messages.en;
   const res = calculateBrokerageFee(state);
+  if (!res.ok) return '';
   const propMap = { house: t.propHouse, officetel: t.propOfficetel, other: t.propOther };
   const dealMap = { sale: t.dealSale, jeonse: t.dealJeonse, wolse: t.dealWolse };
   const vatMap = { general: t.vatGeneral, simplified: t.vatSimplified };
@@ -307,6 +439,7 @@ function buildSummaryText() {
 
 async function copyText(text) {
   const t = messages[currentLang()] || messages.en;
+  if (!text) return;
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -356,11 +489,20 @@ el('presetWolse').onclick = () => {
   showToast((messages[currentLang()] || messages.en).presetToast);
 };
 
-el('copySummary').onclick = () => copyText(buildSummaryText());
+el('mobileJumpResult').onclick = () => {
+  const card = el('resultCard');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+el('copySummary').onclick = () => {
+  const text = buildSummaryText();
+  if (text) copyText(text);
+};
 
 el('shareLink').onclick = async () => {
-  const t = messages[currentLang()] || messages.en;
   const text = buildSummaryText();
+  if (!text) return;
+  const t = messages[currentLang()] || messages.en;
   const shareUrl = location.protocol !== 'file:' ? buildShareUrl() : undefined;
   if (navigator.share) {
     try {
@@ -375,9 +517,13 @@ el('shareLink').onclick = async () => {
 
 el('resetBtn').onclick = () => {
   const prev = { ...state };
-  const hadData = isInputDirty();
+  const hadData = Boolean(
+    String(prev.amountMan || '').trim() ||
+    String(prev.monthlyRentMan || '').trim() ||
+    String(prev.quoteMan || '').trim()
+  );
   lastUndoSnapshot = hadData ? prev : null;
-  updateState({ ...DEFAULT_STATE });
+  updateState({ ...EMPTY_STATE });
   const t = messages[currentLang()] || messages.en;
   if (lastUndoSnapshot) {
     const restore = lastUndoSnapshot;
